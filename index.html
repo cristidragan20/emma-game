@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Emma se učí</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Soft modern pastel palette */
+            --bg-1: #FDF4FB;
+            --bg-2: #EEF3FF;
+            --bg-3: #F1ECFF;
+            --card: #FFFFFF;
+            --ink: #6A6285;
+            --ink-soft: #9B93B5;
+            --pink: #FF9FC0;
+            --pink-deep: #FF7FAC;
+            --mint: #8FE0CE;
+            --mint-deep: #5FC9B2;
+            --lav: #C5B6F7;
+            --lav-deep: #A98FEF;
+            --peach: #FFC2A8;
+            --yellow: #FFE0A0;
+            --sky: #A8D4FF;
+            --shadow: 0 10px 30px rgba(120, 95, 170, 0.14);
+            --shadow-soft: 0 6px 18px rgba(120, 95, 170, 0.10);
+            --radius: 26px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Baloo 2', 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background:
+                radial-gradient(1200px 600px at 85% -10%, var(--bg-1) 0%, transparent 60%),
+                radial-gradient(1000px 700px at 10% 110%, var(--bg-3) 0%, transparent 55%),
+                linear-gradient(160deg, var(--bg-2) 0%, #FBFAFF 45%, var(--bg-1) 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--ink);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle soft blobs (calm background) */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(8px);
+            opacity: 0.35;
+            z-index: 0;
+            pointer-events: none;
+            animation: drift 18s ease-in-out infinite;
+        }
+        .blob-1 { width: 220px; height: 220px; top: -40px; left: -50px; background: var(--pink); }
+        .blob-2 { width: 260px; height: 260px; bottom: -80px; right: -60px; background: var(--lav); animation-delay: 3s; }
+        .blob-3 { width: 160px; height: 160px; top: 40%; right: -40px; background: var(--mint); opacity: 0.25; animation-delay: 6s; }
+        .blob-4 { width: 140px; height: 140px; bottom: 18%; left: -30px; background: var(--peach); opacity: 0.25; animation-delay: 1.5s; }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, -24px) scale(1.08); }
+        }
+
+        /* Language toggle (top of every screen) */
+        .lang-toggle {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 300;
+            display: flex;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 999px;
+            padding: 5px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(169, 143, 239, 0.25);
+        }
+        .lang-toggle button {
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--ink-soft);
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .lang-toggle button.active {
+            background: linear-gradient(135deg, var(--lav), var(--pink));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(169, 143, 239, 0.35);
+        }
+        .lang-toggle .flag { font-size: 17px; }
+
+        /* Screens */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 78px 20px 28px;
+            position: relative;
+            z-index: 1;
+        }
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Home Screen */
+        #home-screen {
+            justify-content: center;
+            align-items: center;
+            gap: 34px;
+        }
+
+        .game-title {
+            font-size: 40px;
+            font-weight: 800;
+            text-align: center;
+            color: var(--pink-deep);
+            background: rgba(255,255,255,0.9);
+            padding: 26px 46px;
+            border-radius: 34px;
+            box-shadow: var(--shadow);
+            border: 3px solid #fff;
+            letter-spacing: 0.5px;
+        }
+        .game-title .emoji {
+            font-size: 78px;
+            display: block;
+            margin-bottom: 10px;
+            animation: bob 2.4s ease-in-out infinite;
+        }
+
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .mode-btn {
+            padding: 22px 14px;
+            font-size: 17px;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--ink);
+            background: #fff;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.9;
+            z-index: 0;
+        }
+        .mode-btn > * { position: relative; z-index: 1; }
+        .mode-btn:active {
+            transform: translateY(4px) scale(0.98);
+            box-shadow: 0 3px 10px rgba(120, 95, 170, 0.12);
+        }
+        .mode-btn .emoji { font-size: 42px; }
+
+        .mode-btn.colors::before   { background: linear-gradient(150deg, #FFE3EF, #FFF3D6 55%, #DFF6EF); }
+        .mode-btn.eating::before   { background: linear-gradient(150deg, #E4F7EC, #FFF6DC); }
+        .mode-btn.bigsmall::before { background: linear-gradient(150deg, #EFE7FF, #E3F0FF); }
+        .mode-btn.numbers::before  { background: linear-gradient(150deg, #FFEAD6, #FFE0E6); }
+        .mode-btn.shapes::before   { background: linear-gradient(150deg, #DCEEFF, #ECE3FF); }
+        .mode-btn.homes::before    { background: linear-gradient(150deg, #DFF6E6, #E6FBF1); }
+        .mode-btn.speed::before    { background: linear-gradient(150deg, #FFE2DA, #FFEFD6); }
+        .mode-btn.matching::before { background: linear-gradient(150deg, #D9F6F0, #DCEEFF); }
+        .mode-btn.newwords::before { background: linear-gradient(150deg, #F0E2FF, #FFE2F1); }
+        .mode-btn.vocabulary::before { background: linear-gradient(150deg, #FFDDEB, #F3DCFF); }
+
+        /* Game Screen */
+        #game-screen { align-items: center; }
+
+        .game-header {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .back-btn {
+            background: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--ink);
+            cursor: pointer;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.15s ease;
+        }
+        .back-btn:active { transform: scale(0.95); }
+
+        .progress-text {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--lav-deep);
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .question-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .main-emoji {
+            font-size: 120px;
+            animation: bob 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 12px 16px rgba(120,95,170,0.18));
+        }
+
+        @keyframes bob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .sentence {
+            font-size: 27px;
+            font-weight: 700;
+            text-align: center;
+            padding: 22px 26px;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-soft);
+            width: 100%;
+            line-height: 1.3;
+        }
+        .sentence .blank {
+            color: var(--pink-deep);
+            border-bottom: 3px dashed var(--pink);
+            padding: 0 12px;
+        }
+
+        .options {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .option-btn {
+            width: 92px;
+            height: 92px;
+            border: none;
+            border-radius: 24px;
+            font-size: 50px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+        .option-btn:active {
+            transform: translateY(3px) scale(0.97);
+            box-shadow: 0 2px 8px rgba(120,95,170,0.10);
+        }
+
+        .option-btn.color-red { background: #FF8E9E; }
+        .option-btn.color-orange { background: #FFB877; }
+        .option-btn.color-yellow { background: #FFDF8E; }
+        .option-btn.color-green { background: #8FDFA8; }
+        .option-btn.color-blue { background: #94C9F5; }
+        .option-btn.color-purple { background: #C6A9EC; }
+        .option-btn.color-pink { background: #FFAFC6; }
+        .option-btn.color-brown { background: #C49A6C; }
+        .option-btn.color-white { background: #FFFFFF; border: 3px solid #E7E2F0; }
+        .option-btn.color-black { background: #5A5470; }
+
+        .option-btn.food, .option-btn.size { background: #fff; }
+
+        .option-btn.size {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink);
+            width: 134px;
+            gap: 6px;
+        }
+
+        .option-btn.finger {
+            background: #fff;
+            width: 62px;
+            height: 88px;
+            flex-direction: column;
+            font-size: 32px;
+            gap: 3px;
+            padding: 6px;
+        }
+        .option-btn.finger .dots {
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: var(--pink-deep);
+        }
+
+        .option-btn.shape { background: #fff; font-size: 50px; }
+        .option-btn.home { background: #fff; font-size: 50px; }
+
+        .option-btn.speed-opt {
+            background: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--ink);
+            width: 134px;
+        }
+
+        .option-btn.match { background: #fff; font-size: 45px; }
+
+        .option-btn.next-btn {
+            background: linear-gradient(135deg, var(--mint), var(--mint-deep));
+            font-size: 40px;
+            width: 100px;
+            height: 100px;
+            color: #fff;
+        }
+
+        .word-display {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--lav-deep);
+            text-transform: capitalize;
+        }
+
+        .option-btn.shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .option-btn.correct {
+            animation: pop 0.5s ease-in-out;
+            box-shadow: 0 0 0 5px var(--mint), var(--shadow-soft);
+        }
+        @keyframes pop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        .progress-dots {
+            display: flex;
+            gap: 9px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #E4DEF1;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .dot.filled { background: var(--mint-deep); transform: scale(1.15); }
+        .dot.current { background: var(--pink-deep); transform: scale(1.35); }
+
+        /* Celebration Overlay */
+        #celebration {
+            position: fixed;
+            inset: 0;
+            background: rgba(106, 98, 133, 0.45);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        #celebration.active { display: flex; }
+
+        .celebration-content {
+            background: #fff;
+            padding: 44px;
+            border-radius: 34px;
+            text-align: center;
+            animation: popIn 0.4s ease-out;
+            max-width: 90%;
+            box-shadow: var(--shadow);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.08); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .celebration-emoji { font-size: 80px; margin-bottom: 14px; }
+        .celebration-sentence {
+            font-size: 25px;
+            font-weight: 700;
+            color: var(--lav-deep);
+            margin-bottom: 18px;
+        }
+        .celebration-stars { font-size: 40px; }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 201;
+        }
+        @keyframes confetti-fall {
+            to { top: 100vh; transform: rotate(720deg); }
+        }
+
+        .final-celebration { flex-direction: column; gap: 18px; }
+        .final-celebration .celebration-emoji { font-size: 100px; }
+        .final-message { font-size: 28px; font-weight: 800; color: var(--lav-deep); }
+
+        .play-again-btn {
+            margin-top: 16px;
+            padding: 18px 40px;
+            font-family: inherit;
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--mint), var(--mint-deep));
+            color: #fff;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(95, 201, 178, 0.4);
+            transition: transform 0.15s ease;
+        }
+        .play-again-btn:active { transform: translateY(3px); }
+
+        /* Vocabulary screens */
+        #vocab-category-screen { justify-content: center; align-items: center; gap: 22px; }
+
+        .vocab-title {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--pink-deep);
+            text-align: center;
+            background: rgba(255,255,255,0.9);
+            padding: 12px 28px;
+            border-radius: 999px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .vocab-categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            width: 100%;
+            max-width: 520px;
+            padding: 6px;
+        }
+
+        .vocab-cat-btn {
+            padding: 18px 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink);
+            border: none;
+            border-radius: 22px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            background: #fff;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.15s ease;
+        }
+        .vocab-cat-btn:active { transform: translateY(3px) scale(0.97); }
+        .vocab-cat-btn .emoji { font-size: 38px; }
+
+        .vocab-special-btns { display: flex; gap: 16px; margin-top: 6px; }
+
+        .vocab-special-btn {
+            padding: 18px 28px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+            transition: transform 0.15s ease;
+            color: var(--ink);
+        }
+        .vocab-special-btn:active { transform: translateY(4px) scale(0.97); }
+        .vocab-special-btn .emoji { font-size: 38px; }
+        .vocab-special-btn.surprise { background: linear-gradient(135deg, var(--yellow), var(--peach)); }
+        .vocab-special-btn.explore { background: linear-gradient(135deg, var(--mint), var(--sky)); color: #fff; }
+
+        #vocab-browse-screen { align-items: center; }
+        .vocab-browse-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 26px;
+            width: 100%;
+        }
+        .vocab-emoji {
+            font-size: 150px;
+            animation: bob 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 14px 18px rgba(120,95,170,0.18));
+        }
+        .vocab-word {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--lav-deep);
+            background: #fff;
+            padding: 16px 44px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+        .vocab-nav-btns { display: flex; gap: 22px; margin-top: 14px; }
+        .vocab-nav-btn {
+            width: 72px;
+            height: 72px;
+            border: none;
+            border-radius: 50%;
+            font-size: 30px;
+            cursor: pointer;
+            background: #fff;
+            color: var(--ink);
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .vocab-nav-btn:active { transform: translateY(3px) scale(0.96); }
+        .vocab-nav-btn.speaker { background: linear-gradient(135deg, var(--mint), var(--mint-deep)); color: #fff; }
+
+        /* Surprise box */
+        #surprise-screen { justify-content: center; align-items: center; }
+        .surprise-container { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+        .mystery-box {
+            font-size: 150px;
+            cursor: pointer;
+            animation: wiggle 1.1s ease-in-out infinite;
+            filter: drop-shadow(0 14px 22px rgba(120,95,170,0.28));
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .tap-hint {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--ink);
+            background: #fff;
+            padding: 12px 26px;
+            border-radius: 999px;
+            box-shadow: var(--shadow-soft);
+            animation: pop 2s ease-in-out infinite;
+        }
+        .surprise-reveal { display: none; flex-direction: column; align-items: center; gap: 22px; }
+        .surprise-reveal.active { display: flex; }
+        .revealed-emoji {
+            font-size: 150px;
+            animation: revealPop 0.6s ease-out, bob 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 14px 18px rgba(120,95,170,0.2));
+        }
+        @keyframes revealPop {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .revealed-word {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--lav-deep);
+            background: #fff;
+            padding: 16px 44px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+        .next-surprise-btn {
+            padding: 16px 32px;
+            font-family: inherit;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--ink);
+            background: linear-gradient(135deg, var(--yellow), var(--peach));
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            margin-top: 6px;
+        }
+        .surprise-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+        .surprise-confetti .confetti { position: absolute; font-size: 30px; animation: confetti-fall 4s linear forwards; }
+
+        /* Explore grid */
+        #explore-screen { align-items: center; }
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 520px;
+            padding: 12px;
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+        .explore-emoji-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 18px;
+            font-size: 40px;
+            cursor: pointer;
+            background: #fff;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .explore-emoji-btn:active { transform: scale(0.93); }
+        .explore-zoomed {
+            position: fixed;
+            inset: 0;
+            background: rgba(106, 98, 133, 0.55);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        .explore-zoomed.active { display: flex; }
+        .zoomed-content {
+            background: #fff;
+            padding: 44px;
+            border-radius: 34px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            animation: popIn 0.3s ease-out;
+            box-shadow: var(--shadow);
+        }
+        .zoomed-emoji { font-size: 120px; cursor: pointer; }
+        .zoomed-word { font-size: 34px; font-weight: 800; color: var(--lav-deep); cursor: pointer; }
+        .zoom-close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 52px;
+            height: 52px;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            background: #fff;
+            color: var(--ink);
+            cursor: pointer;
+            box-shadow: var(--shadow-soft);
+        }
+
+        @media (max-width: 600px) {
+            .mode-buttons { grid-template-columns: repeat(2, 1fr); max-width: 420px; }
+            .game-title { font-size: 32px; padding: 20px 30px; }
+            .game-title .emoji { font-size: 62px; }
+            .sentence { font-size: 23px; }
+            .vocab-categories { grid-template-columns: repeat(2, 1fr); }
+            .explore-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Calm background blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+
+    <!-- Language toggle (top of every screen) -->
+    <div class="lang-toggle">
+        <button id="lang-cs" class="active" onclick="setLang('cs')"><span class="flag">🇨🇿</span><span>CZ</span></button>
+        <button id="lang-en" onclick="setLang('en')"><span class="flag">🇬🇧</span><span>EN</span></button>
+    </div>
+
+    <!-- Home Screen -->
+    <div id="home-screen" class="screen active">
+        <h1 class="game-title">
+            <span class="emoji">👧🌸</span>
+            <span data-i18n="title">Emma se učí</span>
+        </h1>
+        <div class="mode-buttons">
+            <button class="mode-btn colors" onclick="startGame('colors')">
+                <span class="emoji">🌈</span><span data-i18n="colors">Barvy</span>
+            </button>
+            <button class="mode-btn eating" onclick="startGame('eating')">
+                <span class="emoji">🍽️</span><span data-i18n="eating">Jídlo</span>
+            </button>
+            <button class="mode-btn bigsmall" onclick="startGame('bigSmall')">
+                <span class="emoji">📏</span><span data-i18n="bigsmall">Velké/Malé</span>
+            </button>
+            <button class="mode-btn numbers" onclick="startGame('numbers')">
+                <span class="emoji">🖐️</span><span data-i18n="numbers">Čísla</span>
+            </button>
+            <button class="mode-btn shapes" onclick="startGame('shapes')">
+                <span class="emoji">🔷</span><span data-i18n="shapes">Tvary</span>
+            </button>
+            <button class="mode-btn homes" onclick="startGame('homes')">
+                <span class="emoji">🏠</span><span data-i18n="homes">Domovy</span>
+            </button>
+            <button class="mode-btn speed" onclick="startGame('speed')">
+                <span class="emoji">🐇</span><span data-i18n="speed">Rychlé/Pomalé</span>
+            </button>
+            <button class="mode-btn matching" onclick="startGame('matching')">
+                <span class="emoji">👫</span><span data-i18n="matching">Párování</span>
+            </button>
+            <button class="mode-btn newwords" onclick="startGame('newWords')">
+                <span class="emoji">📚</span><span data-i18n="newwords">Nová Slova</span>
+            </button>
+            <button class="mode-btn vocabulary" onclick="openVocabCategories()">
+                <span class="emoji">🎮</span><span data-i18n="herna">Emmina Herna</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Vocabulary Category Selection Screen -->
+    <div id="vocab-category-screen" class="screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="goHome()" data-i18n="back">← Zpět</button>
+        </div>
+        <h2 class="vocab-title" data-i18n="chooseCategory">Vyber si kategorii</h2>
+        <div class="vocab-categories">
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('fruits')"><span class="emoji">🍎</span><span data-i18n="catFruits">Ovoce</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('vegetables')"><span class="emoji">🥕</span><span data-i18n="catVegetables">Zelenina</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('farm')"><span class="emoji">🐮</span><span data-i18n="catFarm">Farma</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('jungle')"><span class="emoji">🦁</span><span data-i18n="catJungle">Džungle</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('sea')"><span class="emoji">🐠</span><span data-i18n="catSea">Moře</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('house')"><span class="emoji">🛋️</span><span data-i18n="catHouse">Dům</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('family')"><span class="emoji">👨‍👩‍👧</span><span data-i18n="catFamily">Rodina</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('body')"><span class="emoji">🖐️</span><span data-i18n="catBody">Tělo</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('toys')"><span class="emoji">🧸</span><span data-i18n="catToys">Hračky</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('vehicles')"><span class="emoji">🚗</span><span data-i18n="catVehicles">Vozidla</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('food')"><span class="emoji">🍕</span><span data-i18n="catFood">Jídlo</span></button>
+            <button class="vocab-cat-btn" onclick="openVocabBrowse('nature')"><span class="emoji">🌸</span><span data-i18n="catNature">Příroda</span></button>
+        </div>
+        <div class="vocab-special-btns">
+            <button class="vocab-special-btn surprise" onclick="openSurpriseBox()"><span class="emoji">🎁</span><span data-i18n="surprise">Překvapení</span></button>
+            <button class="vocab-special-btn explore" onclick="openExploreMode()"><span class="emoji">🔍</span><span data-i18n="explore">Prozkoumat</span></button>
+        </div>
+    </div>
+
+    <!-- Vocabulary Browse Screen -->
+    <div id="vocab-browse-screen" class="screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="backToVocabCategories()" data-i18n="back">← Zpět</button>
+            <span class="progress-text" id="vocab-progress">1 / 10</span>
+        </div>
+        <div class="vocab-browse-area">
+            <div class="vocab-emoji" id="vocab-emoji">🍎</div>
+            <div class="vocab-word" id="vocab-word">Jablko</div>
+            <div class="vocab-nav-btns">
+                <button class="vocab-nav-btn" onclick="vocabPrev()">◀</button>
+                <button class="vocab-nav-btn speaker" onclick="vocabSpeak()">🔊</button>
+                <button class="vocab-nav-btn" onclick="vocabNext()">▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Surprise Box Screen -->
+    <div id="surprise-screen" class="screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="backToVocabCategories()" data-i18n="back">← Zpět</button>
+        </div>
+        <div class="surprise-container" id="surprise-box-wrapper">
+            <div class="mystery-box" id="mystery-box" onclick="unwrapSurpriseBox()">🎁</div>
+            <div class="tap-hint" data-i18n="tapGift">Klepni na dárek!</div>
+        </div>
+        <div class="surprise-reveal" id="surprise-reveal">
+            <div class="revealed-emoji" id="revealed-emoji">🍎</div>
+            <div class="revealed-word" id="revealed-word">Jablko</div>
+            <button class="next-surprise-btn" onclick="nextSurprise()" data-i18n="next">Další! 🎉</button>
+        </div>
+        <div class="surprise-confetti" id="surprise-confetti"></div>
+    </div>
+
+    <!-- Explore Grid Screen -->
+    <div id="explore-screen" class="screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="backToVocabCategories()" data-i18n="back">← Zpět</button>
+        </div>
+        <div class="explore-grid" id="explore-grid"></div>
+        <div class="explore-zoomed" id="explore-zoomed">
+            <button class="zoom-close-btn" onclick="closeZoomedView()">✕</button>
+            <div class="zoomed-content">
+                <div class="zoomed-emoji" id="zoomed-emoji" onclick="speakZoomedWord()">🍎</div>
+                <div class="zoomed-word" id="zoomed-word" onclick="speakZoomedWord()">Jablko</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="goHome()" data-i18n="back">← Zpět</button>
+            <span class="progress-text" id="progress-text">1 / 10</span>
+        </div>
+        <div class="question-area">
+            <div class="main-emoji" id="main-emoji">🍌</div>
+            <div class="sentence" id="sentence">The banana is <span class="blank">___</span></div>
+            <div class="options" id="options"></div>
+        </div>
+        <div class="progress-dots" id="progress-dots"></div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div id="celebration">
+        <div class="celebration-content" id="celebration-content">
+            <div class="celebration-emoji">⭐</div>
+            <div class="celebration-sentence" id="celebration-sentence">The banana is yellow!</div>
+            <div class="celebration-stars">⭐⭐⭐</div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== LANGUAGE ==================== */
+        let currentLang = 'cs';
+
+        const ui = {
+            cs: {
+                title: "Emma se učí",
+                colors: "Barvy", eating: "Jídlo", bigsmall: "Velké/Malé", numbers: "Čísla",
+                shapes: "Tvary", homes: "Domovy", speed: "Rychlé/Pomalé", matching: "Párování",
+                newwords: "Nová Slova", herna: "Emmina Herna",
+                back: "← Zpět", chooseCategory: "Vyber si kategorii",
+                surprise: "Překvapení", explore: "Prozkoumat",
+                tapGift: "Klepni na dárek!", next: "Další! 🎉",
+                greatJob: "Skvělá práce, Emmo!", playAgain: "Hrát znovu!",
+                catFruits: "Ovoce", catVegetables: "Zelenina", catFarm: "Farma", catJungle: "Džungle",
+                catSea: "Moře", catHouse: "Dům", catFamily: "Rodina", catBody: "Tělo", catToys: "Hračky",
+                catVehicles: "Vozidla", catFood: "Jídlo", catNature: "Příroda"
+            },
+            en: {
+                title: "Emma is learning",
+                colors: "Colors", eating: "Eating", bigsmall: "Big/Small", numbers: "Numbers",
+                shapes: "Shapes", homes: "Homes", speed: "Fast/Slow", matching: "Matching",
+                newwords: "New Words", herna: "Emma's Playroom",
+                back: "← Back", chooseCategory: "Choose a category",
+                surprise: "Surprise", explore: "Explore",
+                tapGift: "Tap the gift!", next: "Next! 🎉",
+                greatJob: "Great job, Emma!", playAgain: "Play again!",
+                catFruits: "Fruit", catVegetables: "Vegetables", catFarm: "Farm", catJungle: "Jungle",
+                catSea: "Sea", catHouse: "House", catFamily: "Family", catBody: "Body", catToys: "Toys",
+                catVehicles: "Vehicles", catFood: "Food", catNature: "Nature"
+            }
+        };
+        function T(key) { return ui[currentLang][key]; }
+
+        // English number words & helpers
+        const enCount = ["one", "two", "three", "four", "five"];
+        function enArticle(word) { return /^[aeiou]/i.test(word) ? 'an' : 'a'; }
+
+        /* ==================== GRAMMAR (Czech) ==================== */
+        // Available colors with gender forms (m = masculine, f = feminine, n = neuter)
+        const colorForms = {
+            red: { m: "červený", f: "červená", n: "červené" },
+            orange: { m: "oranžový", f: "oranžová", n: "oranžové" },
+            yellow: { m: "žlutý", f: "žlutá", n: "žluté" },
+            green: { m: "zelený", f: "zelená", n: "zelené" },
+            blue: { m: "modrý", f: "modrá", n: "modré" },
+            purple: { m: "fialový", f: "fialová", n: "fialové" },
+            pink: { m: "růžový", f: "růžová", n: "růžové" },
+            brown: { m: "hnědý", f: "hnědá", n: "hnědé" },
+            white: { m: "bílý", f: "bílá", n: "bílé" },
+            black: { m: "černý", f: "černá", n: "černé" }
+        };
+        const colorKeys = Object.keys(colorForms);
+        // English color words
+        const colorEN = {
+            red: "red", orange: "orange", yellow: "yellow", green: "green", blue: "blue",
+            purple: "purple", pink: "pink", brown: "brown", white: "white", black: "black"
+        };
+
+        const sizeForms = {
+            big: { m: "velký", f: "velká", n: "velké" },
+            small: { m: "malý", f: "malá", n: "malé" }
+        };
+        const sizeEN = { big: "big", small: "small" };
+
+        const speedForms = {
+            fast: { m: "rychlý", f: "rychlá", n: "rychlé" },
+            slow: { m: "pomalý", f: "pomalá", n: "pomalé" }
+        };
+        const speedEN = { fast: "fast", slow: "slow" };
+
+        /* ==================== GAME DATA ==================== */
+        const gameData = {
+            colors: [
+                { emoji: "🍎", name: "jablko", en: "apple", answer: "red", gender: "n" },
+                { emoji: "🍓", name: "jahoda", en: "strawberry", answer: "red", gender: "f" },
+                { emoji: "🍒", name: "třešeň", en: "cherry", answer: "red", gender: "f" },
+                { emoji: "🍅", name: "rajče", en: "tomato", answer: "red", gender: "n" },
+                { emoji: "🦀", name: "krab", en: "crab", answer: "red", gender: "m" },
+                { emoji: "🐞", name: "beruška", en: "ladybug", answer: "red", gender: "f" },
+                { emoji: "❤️", name: "srdce", en: "heart", answer: "red", gender: "n" },
+                { emoji: "🍊", name: "pomeranč", en: "orange", answer: "orange", gender: "m" },
+                { emoji: "🥕", name: "mrkev", en: "carrot", answer: "orange", gender: "f" },
+                { emoji: "🦊", name: "liška", en: "fox", answer: "orange", gender: "f" },
+                { emoji: "🐠", name: "rybka", en: "fish", answer: "orange", gender: "f" },
+                { emoji: "🎃", name: "dýně", en: "pumpkin", answer: "orange", gender: "f" },
+                { emoji: "🐅", name: "tygr", en: "tiger", answer: "orange", gender: "m" },
+                { emoji: "🍌", name: "banán", en: "banana", answer: "yellow", gender: "m" },
+                { emoji: "🍋", name: "citron", en: "lemon", answer: "yellow", gender: "m" },
+                { emoji: "☀️", name: "sluníčko", en: "sun", answer: "yellow", gender: "n" },
+                { emoji: "🐤", name: "kuřátko", en: "chick", answer: "yellow", gender: "n" },
+                { emoji: "🌽", name: "kukuřice", en: "corn", answer: "yellow", gender: "f" },
+                { emoji: "⭐", name: "hvězda", en: "star", answer: "yellow", gender: "f" },
+                { emoji: "🐝", name: "včela", en: "bee", answer: "yellow", gender: "f" },
+                { emoji: "🐸", name: "žába", en: "frog", answer: "green", gender: "f" },
+                { emoji: "🥦", name: "brokolice", en: "broccoli", answer: "green", gender: "f" },
+                { emoji: "🥒", name: "okurka", en: "cucumber", answer: "green", gender: "f" },
+                { emoji: "🐢", name: "želva", en: "turtle", answer: "green", gender: "f" },
+                { emoji: "🐊", name: "krokodýl", en: "crocodile", answer: "green", gender: "m" },
+                { emoji: "🥬", name: "salát", en: "lettuce", answer: "green", gender: "m" },
+                { emoji: "🥝", name: "kiwi", en: "kiwi", answer: "green", gender: "n" },
+                { emoji: "🍐", name: "hruška", en: "pear", answer: "green", gender: "f" },
+                { emoji: "🌊", name: "moře", en: "sea", answer: "blue", gender: "n" },
+                { emoji: "🐳", name: "velryba", en: "whale", answer: "blue", gender: "f" },
+                { emoji: "🫐", name: "borůvka", en: "blueberry", answer: "blue", gender: "f" },
+                { emoji: "🐬", name: "delfín", en: "dolphin", answer: "blue", gender: "m" },
+                { emoji: "🦋", name: "motýl", en: "butterfly", answer: "blue", gender: "m" },
+                { emoji: "🍇", name: "hrozno", en: "grape", answer: "purple", gender: "n" },
+                { emoji: "🍆", name: "lilek", en: "eggplant", answer: "purple", gender: "m" },
+                { emoji: "🦄", name: "jednorožec", en: "unicorn", answer: "purple", gender: "m" },
+                { emoji: "🪻", name: "kytka", en: "flower", answer: "purple", gender: "f" },
+                { emoji: "🐷", name: "prasátko", en: "pig", answer: "pink", gender: "n" },
+                { emoji: "🦩", name: "plameňák", en: "flamingo", answer: "pink", gender: "m" },
+                { emoji: "🌸", name: "květ", en: "blossom", answer: "pink", gender: "m" },
+                { emoji: "🩷", name: "srdíčko", en: "heart", answer: "pink", gender: "n" },
+                { emoji: "🐙", name: "chobotnice", en: "octopus", answer: "pink", gender: "f" },
+                { emoji: "🐻", name: "medvěd", en: "bear", answer: "brown", gender: "m" },
+                { emoji: "🐵", name: "opice", en: "monkey", answer: "brown", gender: "f" },
+                { emoji: "🥥", name: "kokos", en: "coconut", answer: "brown", gender: "m" },
+                { emoji: "🥔", name: "brambora", en: "potato", answer: "brown", gender: "f" },
+                { emoji: "🍫", name: "čokoláda", en: "chocolate", answer: "brown", gender: "f" },
+                { emoji: "🦁", name: "lev", en: "lion", answer: "brown", gender: "m" },
+                { emoji: "🐑", name: "ovečka", en: "sheep", answer: "white", gender: "f" },
+                { emoji: "🐰", name: "králíček", en: "bunny", answer: "white", gender: "m" },
+                { emoji: "☁️", name: "mrak", en: "cloud", answer: "white", gender: "m" },
+                { emoji: "🥛", name: "mléko", en: "milk", answer: "white", gender: "n" },
+                { emoji: "⛄", name: "sněhulák", en: "snowman", answer: "white", gender: "m" },
+                { emoji: "🥚", name: "vajíčko", en: "egg", answer: "white", gender: "n" },
+                { emoji: "🐧", name: "tučňák", en: "penguin", answer: "black", gender: "m" },
+                { emoji: "🦇", name: "netopýr", en: "bat", answer: "black", gender: "m" },
+                { emoji: "🐜", name: "mravenec", en: "ant", answer: "black", gender: "m" },
+                { emoji: "🕷️", name: "pavouk", en: "spider", answer: "black", gender: "m" },
+                { emoji: "🌑", name: "měsíc", en: "moon", answer: "black", gender: "m" }
+            ],
+            eating: [
+                { animal: "🐵", name: "opice", en: "monkey", food: "🍌", foodName: "banány", enFood: "bananas", options: ["🍌", "🥕", "🌽"] },
+                { animal: "🐰", name: "králíček", en: "bunny", food: "🥕", foodName: "mrkev", enFood: "carrots", options: ["🍌", "🥕", "🍎"] },
+                { animal: "🐼", name: "panda", en: "panda", food: "🎋", foodName: "bambus", enFood: "bamboo", options: ["🎋", "🍖", "🧀"] },
+                { animal: "🐱", name: "kočka", en: "cat", food: "🐟", foodName: "ryby", enFood: "fish", options: ["🥕", "🐟", "🍌"] },
+                { animal: "🐶", name: "pejsek", en: "dog", food: "🦴", foodName: "kosti", enFood: "bones", options: ["🦴", "🎋", "🥕"] },
+                { animal: "🐘", name: "slon", en: "elephant", food: "🥜", foodName: "arašídy", enFood: "peanuts", options: ["🍖", "🥜", "🐟"] },
+                { animal: "🐻", name: "medvěd", en: "bear", food: "🍯", foodName: "med", enFood: "honey", options: ["🍯", "🧀", "🌽"] },
+                { animal: "🐭", name: "myška", en: "mouse", food: "🧀", foodName: "sýr", enFood: "cheese", options: ["🧀", "🍖", "🎋"] },
+                { animal: "🐿️", name: "veverka", en: "squirrel", food: "🥜", foodName: "oříšky", enFood: "nuts", options: ["🥜", "🐟", "🍯"] },
+                { animal: "🐦", name: "ptáček", en: "bird", food: "🪱", foodName: "červy", enFood: "worms", options: ["🪱", "🧀", "🍌"] },
+                { animal: "🐴", name: "koník", en: "horse", food: "🍎", foodName: "jablka", enFood: "apples", options: ["🍎", "🐟", "🦴"] },
+                { animal: "🐷", name: "prasátko", en: "pig", food: "🌽", foodName: "kukuřici", enFood: "corn", options: ["🌽", "🎋", "🍯"] },
+                { animal: "🐧", name: "tučňák", en: "penguin", food: "🐟", foodName: "ryby", enFood: "fish", options: ["🐟", "🥕", "🥜"] },
+                { animal: "🐄", name: "kráva", en: "cow", food: "🌿", foodName: "trávu", enFood: "grass", options: ["🌿", "🍖", "🧀"] },
+                { animal: "🐑", name: "ovečka", en: "sheep", food: "🌿", foodName: "trávu", enFood: "grass", options: ["🌿", "🐟", "🍌"] },
+                { animal: "🦁", name: "lev", en: "lion", food: "🍖", foodName: "maso", enFood: "meat", options: ["🍖", "🥕", "🌽"] },
+                { animal: "🦆", name: "kachna", en: "duck", food: "🍞", foodName: "chleba", enFood: "bread", options: ["🍞", "🍯", "🦴"] },
+                { animal: "🦒", name: "žirafa", en: "giraffe", food: "🍃", foodName: "listy", enFood: "leaves", options: ["🍃", "🐟", "🥜"] },
+                { animal: "🐨", name: "koala", en: "koala", food: "🍃", foodName: "listy", enFood: "leaves", options: ["🍃", "🧀", "🌽"] }
+            ],
+            bigSmall: [
+                { emoji: "🐘", name: "slon", en: "elephant", answer: "big", gender: "m" },
+                { emoji: "🐜", name: "mravenec", en: "ant", answer: "small", gender: "m" },
+                { emoji: "🐋", name: "velryba", en: "whale", answer: "big", gender: "f" },
+                { emoji: "🐁", name: "myška", en: "mouse", answer: "small", gender: "f" },
+                { emoji: "🦒", name: "žirafa", en: "giraffe", answer: "big", gender: "f" },
+                { emoji: "🐞", name: "beruška", en: "ladybug", answer: "small", gender: "f" },
+                { emoji: "🏔️", name: "hora", en: "mountain", answer: "big", gender: "f" },
+                { emoji: "🌸", name: "kytička", en: "flower", answer: "small", gender: "f" },
+                { emoji: "🚢", name: "loď", en: "ship", answer: "big", gender: "f" },
+                { emoji: "🍓", name: "jahoda", en: "strawberry", answer: "small", gender: "f" }
+            ],
+            numbers: [
+                { emoji: "🍎", genitive: "jablek", enPlural: "apples", enSing: "apple", answers: ["jedno jablko", "dvě jablka", "tři jablka", "čtyři jablka", "pět jablek"], count: 1 },
+                { emoji: "🍎", genitive: "jablek", enPlural: "apples", enSing: "apple", answers: ["jedno jablko", "dvě jablka", "tři jablka", "čtyři jablka", "pět jablek"], count: 3 },
+                { emoji: "🍎", genitive: "jablek", enPlural: "apples", enSing: "apple", answers: ["jedno jablko", "dvě jablka", "tři jablka", "čtyři jablka", "pět jablek"], count: 5 },
+                { emoji: "🍌", genitive: "banánů", enPlural: "bananas", enSing: "banana", answers: ["jeden banán", "dva banány", "tři banány", "čtyři banány", "pět banánů"], count: 2 },
+                { emoji: "🍌", genitive: "banánů", enPlural: "bananas", enSing: "banana", answers: ["jeden banán", "dva banány", "tři banány", "čtyři banány", "pět banánů"], count: 4 },
+                { emoji: "🍊", genitive: "pomerančů", enPlural: "oranges", enSing: "orange", answers: ["jeden pomeranč", "dva pomeranče", "tři pomeranče", "čtyři pomeranče", "pět pomerančů"], count: 1 },
+                { emoji: "🍊", genitive: "pomerančů", enPlural: "oranges", enSing: "orange", answers: ["jeden pomeranč", "dva pomeranče", "tři pomeranče", "čtyři pomeranče", "pět pomerančů"], count: 3 },
+                { emoji: "🍓", genitive: "jahod", enPlural: "strawberries", enSing: "strawberry", answers: ["jednu jahodu", "dvě jahody", "tři jahody", "čtyři jahody", "pět jahod"], count: 2 },
+                { emoji: "🍓", genitive: "jahod", enPlural: "strawberries", enSing: "strawberry", answers: ["jednu jahodu", "dvě jahody", "tři jahody", "čtyři jahody", "pět jahod"], count: 5 },
+                { emoji: "🍇", genitive: "hroznů", enPlural: "grapes", enSing: "grape", answers: ["jeden hrozen", "dva hrozny", "tři hrozny", "čtyři hrozny", "pět hroznů"], count: 4 },
+                { emoji: "🍒", genitive: "třešní", enPlural: "cherries", enSing: "cherry", answers: ["jednu třešeň", "dvě třešně", "tři třešně", "čtyři třešně", "pět třešní"], count: 2 },
+                { emoji: "🍒", genitive: "třešní", enPlural: "cherries", enSing: "cherry", answers: ["jednu třešeň", "dvě třešně", "tři třešně", "čtyři třešně", "pět třešní"], count: 4 },
+                { emoji: "🍋", genitive: "citronů", enPlural: "lemons", enSing: "lemon", answers: ["jeden citron", "dva citrony", "tři citrony", "čtyři citrony", "pět citronů"], count: 3 },
+                { emoji: "🍐", genitive: "hrušek", enPlural: "pears", enSing: "pear", answers: ["jednu hrušku", "dvě hrušky", "tři hrušky", "čtyři hrušky", "pět hrušek"], count: 2 },
+                { emoji: "🥕", genitive: "mrkví", enPlural: "carrots", enSing: "carrot", answers: ["jednu mrkev", "dvě mrkve", "tři mrkve", "čtyři mrkve", "pět mrkví"], count: 1 },
+                { emoji: "🥕", genitive: "mrkví", enPlural: "carrots", enSing: "carrot", answers: ["jednu mrkev", "dvě mrkve", "tři mrkve", "čtyři mrkve", "pět mrkví"], count: 3 },
+                { emoji: "🥕", genitive: "mrkví", enPlural: "carrots", enSing: "carrot", answers: ["jednu mrkev", "dvě mrkve", "tři mrkve", "čtyři mrkve", "pět mrkví"], count: 5 },
+                { emoji: "🌽", genitive: "kukuřic", enPlural: "corn cobs", enSing: "corn cob", answers: ["jednu kukuřici", "dvě kukuřice", "tři kukuřice", "čtyři kukuřice", "pět kukuřic"], count: 2 },
+                { emoji: "🌽", genitive: "kukuřic", enPlural: "corn cobs", enSing: "corn cob", answers: ["jednu kukuřici", "dvě kukuřice", "tři kukuřice", "čtyři kukuřice", "pět kukuřic"], count: 4 },
+                { emoji: "🥦", genitive: "brokolic", enPlural: "broccolis", enSing: "broccoli", answers: ["jednu brokolici", "dvě brokolice", "tři brokolice", "čtyři brokolice", "pět brokolic"], count: 1 },
+                { emoji: "🥦", genitive: "brokolic", enPlural: "broccolis", enSing: "broccoli", answers: ["jednu brokolici", "dvě brokolice", "tři brokolice", "čtyři brokolice", "pět brokolic"], count: 3 },
+                { emoji: "🥒", genitive: "okurek", enPlural: "cucumbers", enSing: "cucumber", answers: ["jednu okurku", "dvě okurky", "tři okurky", "čtyři okurky", "pět okurek"], count: 2 },
+                { emoji: "🍅", genitive: "rajčat", enPlural: "tomatoes", enSing: "tomato", answers: ["jedno rajče", "dvě rajčata", "tři rajčata", "čtyři rajčata", "pět rajčat"], count: 4 },
+                { emoji: "🐟", genitive: "ryb", enPlural: "fish", enSing: "fish", answers: ["jednu rybu", "dvě ryby", "tři ryby", "čtyři ryby", "pět ryb"], count: 1 },
+                { emoji: "🐟", genitive: "ryb", enPlural: "fish", enSing: "fish", answers: ["jednu rybu", "dvě ryby", "tři ryby", "čtyři ryby", "pět ryb"], count: 3 },
+                { emoji: "🐟", genitive: "ryb", enPlural: "fish", enSing: "fish", answers: ["jednu rybu", "dvě ryby", "tři ryby", "čtyři ryby", "pět ryb"], count: 5 },
+                { emoji: "🦋", genitive: "motýlů", enPlural: "butterflies", enSing: "butterfly", answers: ["jednoho motýla", "dva motýly", "tři motýly", "čtyři motýly", "pět motýlů"], count: 2 },
+                { emoji: "🦋", genitive: "motýlů", enPlural: "butterflies", enSing: "butterfly", answers: ["jednoho motýla", "dva motýly", "tři motýly", "čtyři motýly", "pět motýlů"], count: 4 },
+                { emoji: "🐦", genitive: "ptáčků", enPlural: "birds", enSing: "bird", answers: ["jednoho ptáčka", "dva ptáčky", "tři ptáčky", "čtyři ptáčky", "pět ptáčků"], count: 1 },
+                { emoji: "🐦", genitive: "ptáčků", enPlural: "birds", enSing: "bird", answers: ["jednoho ptáčka", "dva ptáčky", "tři ptáčky", "čtyři ptáčky", "pět ptáčků"], count: 3 },
+                { emoji: "🐤", genitive: "kuřátek", enPlural: "chicks", enSing: "chick", answers: ["jedno kuřátko", "dvě kuřátka", "tři kuřátka", "čtyři kuřátka", "pět kuřátek"], count: 2 },
+                { emoji: "🐤", genitive: "kuřátek", enPlural: "chicks", enSing: "chick", answers: ["jedno kuřátko", "dvě kuřátka", "tři kuřátka", "čtyři kuřátka", "pět kuřátek"], count: 5 },
+                { emoji: "🐸", genitive: "žab", enPlural: "frogs", enSing: "frog", answers: ["jednu žábu", "dvě žáby", "tři žáby", "čtyři žáby", "pět žab"], count: 1 },
+                { emoji: "🐸", genitive: "žab", enPlural: "frogs", enSing: "frog", answers: ["jednu žábu", "dvě žáby", "tři žáby", "čtyři žáby", "pět žab"], count: 4 },
+                { emoji: "🐢", genitive: "želv", enPlural: "turtles", enSing: "turtle", answers: ["jednu želvu", "dvě želvy", "tři želvy", "čtyři želvy", "pět želv"], count: 2 },
+                { emoji: "🐢", genitive: "želv", enPlural: "turtles", enSing: "turtle", answers: ["jednu želvu", "dvě želvy", "tři želvy", "čtyři želvy", "pět želv"], count: 3 },
+                { emoji: "🐝", genitive: "včel", enPlural: "bees", enSing: "bee", answers: ["jednu včelu", "dvě včely", "tři včely", "čtyři včely", "pět včel"], count: 3 },
+                { emoji: "🐝", genitive: "včel", enPlural: "bees", enSing: "bee", answers: ["jednu včelu", "dvě včely", "tři včely", "čtyři včely", "pět včel"], count: 5 },
+                { emoji: "🐞", genitive: "berušek", enPlural: "ladybugs", enSing: "ladybug", answers: ["jednu berušku", "dvě berušky", "tři berušky", "čtyři berušky", "pět berušek"], count: 1 },
+                { emoji: "🐞", genitive: "berušek", enPlural: "ladybugs", enSing: "ladybug", answers: ["jednu berušku", "dvě berušky", "tři berušky", "čtyři berušky", "pět berušek"], count: 4 },
+                { emoji: "🐱", genitive: "koček", enPlural: "cats", enSing: "cat", answers: ["jednu kočku", "dvě kočky", "tři kočky", "čtyři kočky", "pět koček"], count: 2 },
+                { emoji: "🐶", genitive: "pejsků", enPlural: "dogs", enSing: "dog", answers: ["jednoho pejska", "dva pejsky", "tři pejsky", "čtyři pejsky", "pět pejsků"], count: 3 },
+                { emoji: "🐰", genitive: "králíčků", enPlural: "bunnies", enSing: "bunny", answers: ["jednoho králíčka", "dva králíčky", "tři králíčky", "čtyři králíčky", "pět králíčků"], count: 2 },
+                { emoji: "🐰", genitive: "králíčků", enPlural: "bunnies", enSing: "bunny", answers: ["jednoho králíčka", "dva králíčky", "tři králíčky", "čtyři králíčky", "pět králíčků"], count: 4 },
+                { emoji: "🌟", genitive: "hvězd", enPlural: "stars", enSing: "star", answers: ["jednu hvězdu", "dvě hvězdy", "tři hvězdy", "čtyři hvězdy", "pět hvězd"], count: 2 },
+                { emoji: "🌟", genitive: "hvězd", enPlural: "stars", enSing: "star", answers: ["jednu hvězdu", "dvě hvězdy", "tři hvězdy", "čtyři hvězdy", "pět hvězd"], count: 5 },
+                { emoji: "🎈", genitive: "balónků", enPlural: "balloons", enSing: "balloon", answers: ["jeden balónek", "dva balónky", "tři balónky", "čtyři balónky", "pět balónků"], count: 1 },
+                { emoji: "🎈", genitive: "balónků", enPlural: "balloons", enSing: "balloon", answers: ["jeden balónek", "dva balónky", "tři balónky", "čtyři balónky", "pět balónků"], count: 3 },
+                { emoji: "🍪", genitive: "sušenek", enPlural: "cookies", enSing: "cookie", answers: ["jednu sušenku", "dvě sušenky", "tři sušenky", "čtyři sušenky", "pět sušenek"], count: 2 },
+                { emoji: "🍪", genitive: "sušenek", enPlural: "cookies", enSing: "cookie", answers: ["jednu sušenku", "dvě sušenky", "tři sušenky", "čtyři sušenky", "pět sušenek"], count: 4 },
+                { emoji: "🧁", genitive: "dortíků", enPlural: "cupcakes", enSing: "cupcake", answers: ["jeden dortík", "dva dortíky", "tři dortíky", "čtyři dortíky", "pět dortíků"], count: 1 },
+                { emoji: "🧁", genitive: "dortíků", enPlural: "cupcakes", enSing: "cupcake", answers: ["jeden dortík", "dva dortíky", "tři dortíky", "čtyři dortíky", "pět dortíků"], count: 3 },
+                { emoji: "🌸", genitive: "kytiček", enPlural: "flowers", enSing: "flower", answers: ["jednu kytičku", "dvě kytičky", "tři kytičky", "čtyři kytičky", "pět kytiček"], count: 2 },
+                { emoji: "🌸", genitive: "kytiček", enPlural: "flowers", enSing: "flower", answers: ["jednu kytičku", "dvě kytičky", "tři kytičky", "čtyři kytičky", "pět kytiček"], count: 5 }
+            ],
+            shapes: [
+                { emoji: "🍕", name: "pizza", en: "pizza", answer: "🔺", answerName: "trojúhelník", enShape: "triangle", options: ["⭕", "🔺", "🟥"] },
+                { emoji: "⚽", name: "míč", en: "ball", answer: "⭕", answerName: "kruh", enShape: "circle", options: ["⭕", "🟥", "🔺"] },
+                { emoji: "🎁", name: "dárek", en: "present", answer: "🟥", answerName: "čtverec", enShape: "square", options: ["🟥", "⭕", "🔺"] },
+                { emoji: "🌕", name: "měsíc", en: "moon", answer: "⭕", answerName: "kruh", enShape: "circle", options: ["🔺", "⭕", "🟥"] },
+                { emoji: "🍩", name: "donut", en: "donut", answer: "⭕", answerName: "kruh", enShape: "circle", options: ["⭕", "🟥", "🔺"] },
+                { emoji: "📐", name: "trojúhelník", en: "triangle", answer: "🔺", answerName: "trojúhelník", enShape: "triangle", options: ["🟥", "🔺", "⭕"] },
+                { emoji: "🍪", name: "sušenka", en: "cookie", answer: "⭕", answerName: "kruh", enShape: "circle", options: ["⭕", "🟥", "🔺"] },
+                { emoji: "🧀", name: "sýr", en: "cheese", answer: "🔺", answerName: "trojúhelník", enShape: "triangle", options: ["⭕", "🔺", "🟥"] },
+                { emoji: "🎯", name: "terč", en: "target", answer: "⭕", answerName: "kruh", enShape: "circle", options: ["🟥", "⭕", "🔺"] },
+                { emoji: "🧇", name: "vafle", en: "waffle", answer: "🟥", answerName: "čtverec", enShape: "square", options: ["🟥", "⭕", "🔺"] }
+            ],
+            homes: [
+                { emoji: "🐟", name: "ryba", en: "fish", answer: "🌊", preposition: "ve", answerName: "vodě", enPrep: "in", enPlace: "water", options: ["🌊", "🌳", "🏠"] },
+                { emoji: "🐄", name: "kráva", en: "cow", answer: "🏠", preposition: "na", answerName: "farmě", enPrep: "on", enPlace: "farm", options: ["🌊", "🏠", "🏔️"] },
+                { emoji: "🐻", name: "medvěd", en: "bear", answer: "🌳", preposition: "v", answerName: "lese", enPrep: "in", enPlace: "forest", options: ["🌳", "🌊", "🏠"] },
+                { emoji: "🐧", name: "tučňák", en: "penguin", answer: "🧊", preposition: "na", answerName: "ledu", enPrep: "on", enPlace: "ice", options: ["🧊", "🌳", "🏜️"] },
+                { emoji: "🐪", name: "velbloud", en: "camel", answer: "🏜️", preposition: "na", answerName: "poušti", enPrep: "in", enPlace: "desert", options: ["🌊", "🏜️", "🌳"] },
+                { emoji: "🐔", name: "slepice", en: "hen", answer: "🏠", preposition: "na", answerName: "farmě", enPrep: "on", enPlace: "farm", options: ["🏠", "🌊", "🧊"] },
+                { emoji: "🦁", name: "lev", en: "lion", answer: "🌾", preposition: "v", answerName: "savaně", enPrep: "in", enPlace: "savanna", options: ["🌾", "🧊", "🌊"] },
+                { emoji: "🐸", name: "žába", en: "frog", answer: "🌿", preposition: "u", answerName: "rybníka", enPrep: "by", enPlace: "pond", options: ["🏜️", "🌿", "🏔️"] },
+                { emoji: "🦅", name: "orel", en: "eagle", answer: "🏔️", preposition: "na", answerName: "horách", enPrep: "in", enPlace: "mountains", options: ["🌊", "🏠", "🏔️"] },
+                { emoji: "🐊", name: "krokodýl", en: "crocodile", answer: "🌿", preposition: "v", answerName: "bažině", enPrep: "in", enPlace: "swamp", options: ["🌿", "🏜️", "🧊"] }
+            ],
+            speed: [
+                { emoji: "🐇", name: "králíček", en: "bunny", answer: "fast", gender: "m" },
+                { emoji: "🐢", name: "želva", en: "turtle", answer: "slow", gender: "f" },
+                { emoji: "🚀", name: "raketa", en: "rocket", answer: "fast", gender: "f" },
+                { emoji: "🐌", name: "šnek", en: "snail", answer: "slow", gender: "m" },
+                { emoji: "🐆", name: "gepard", en: "cheetah", answer: "fast", gender: "m" },
+                { emoji: "🦥", name: "lenochod", en: "sloth", answer: "slow", gender: "m" },
+                { emoji: "✈️", name: "letadlo", en: "airplane", answer: "fast", gender: "n" },
+                { emoji: "🚜", name: "traktor", en: "tractor", answer: "slow", gender: "m" },
+                { emoji: "⚡", name: "blesk", en: "lightning", answer: "fast", gender: "m" },
+                { emoji: "🐛", name: "housenka", en: "caterpillar", answer: "slow", gender: "f" }
+            ],
+            matching: [
+                { emoji: "🧦", name: "ponožka", en: "sock", dative: "ponožce", answer: "👟", answerName: "bota", enAnswer: "shoe", options: ["👟", "🎩", "🧤"] },
+                { emoji: "🪥", name: "kartáček", en: "toothbrush", dative: "kartáčku", answer: "🦷", answerName: "zub", enAnswer: "tooth", options: ["🦷", "👂", "👃"] },
+                { emoji: "🔑", name: "klíč", en: "key", dative: "klíči", answer: "🔒", answerName: "zámek", enAnswer: "lock", options: ["📱", "🔒", "📦"] },
+                { emoji: "✏️", name: "tužka", en: "pencil", dative: "tužce", answer: "📄", answerName: "papír", enAnswer: "paper", options: ["📄", "🍎", "⚽"] },
+                { emoji: "🌧️", name: "déšť", en: "rain", dative: "dešti", answer: "☂️", answerName: "deštník", enAnswer: "umbrella", options: ["☂️", "🕶️", "👒"] },
+                { emoji: "🍳", name: "pánev", en: "pan", dative: "pánvi", answer: "🥚", answerName: "vajíčko", enAnswer: "egg", options: ["🧀", "🥚", "🍕"] },
+                { emoji: "📷", name: "fotoaparát", en: "camera", dative: "fotoaparátu", answer: "🖼️", answerName: "obrázek", enAnswer: "picture", options: ["🖼️", "📺", "💡"] },
+                { emoji: "🛏️", name: "postel", en: "bed", dative: "posteli", answer: "😴", answerName: "spánek", enAnswer: "sleep", options: ["🏃", "😴", "🍽️"] },
+                { emoji: "🌺", name: "kytka", en: "flower", dative: "kytce", answer: "🐝", answerName: "včela", enAnswer: "bee", options: ["🐝", "🐟", "🦁"] },
+                { emoji: "⛵", name: "loďka", en: "boat", dative: "loďce", answer: "🌊", answerName: "voda", enAnswer: "water", options: ["🏔️", "🌊", "🌳"] }
+            ],
+            newWords: [
+                { emoji: "🐶", name: "pes", en: "dog" },
+                { emoji: "🐱", name: "kočka", en: "cat" },
+                { emoji: "🐭", name: "myš", en: "mouse" },
+                { emoji: "🐹", name: "křeček", en: "hamster" },
+                { emoji: "🐰", name: "králík", en: "rabbit" },
+                { emoji: "🦊", name: "liška", en: "fox" },
+                { emoji: "🐻", name: "medvěd", en: "bear" },
+                { emoji: "🐼", name: "panda", en: "panda" },
+                { emoji: "🐨", name: "koala", en: "koala" },
+                { emoji: "🐯", name: "tygr", en: "tiger" },
+                { emoji: "🦁", name: "lev", en: "lion" },
+                { emoji: "🐮", name: "kráva", en: "cow" },
+                { emoji: "🐷", name: "prase", en: "pig" },
+                { emoji: "🐸", name: "žába", en: "frog" },
+                { emoji: "🐵", name: "opice", en: "monkey" },
+                { emoji: "🐔", name: "slepice", en: "hen" },
+                { emoji: "🐧", name: "tučňák", en: "penguin" },
+                { emoji: "🐦", name: "pták", en: "bird" },
+                { emoji: "🐤", name: "kuřátko", en: "chick" },
+                { emoji: "🦆", name: "kachna", en: "duck" },
+                { emoji: "🦅", name: "orel", en: "eagle" },
+                { emoji: "🦉", name: "sova", en: "owl" },
+                { emoji: "🐺", name: "vlk", en: "wolf" },
+                { emoji: "🐴", name: "kůň", en: "horse" },
+                { emoji: "🦄", name: "jednorožec", en: "unicorn" },
+                { emoji: "🐝", name: "včela", en: "bee" },
+                { emoji: "🦋", name: "motýl", en: "butterfly" },
+                { emoji: "🐌", name: "šnek", en: "snail" },
+                { emoji: "🐞", name: "beruška", en: "ladybug" },
+                { emoji: "🐜", name: "mravenec", en: "ant" },
+                { emoji: "🕷️", name: "pavouk", en: "spider" },
+                { emoji: "🐢", name: "želva", en: "turtle" },
+                { emoji: "🐍", name: "had", en: "snake" },
+                { emoji: "🐙", name: "chobotnice", en: "octopus" },
+                { emoji: "🦀", name: "krab", en: "crab" },
+                { emoji: "🐠", name: "ryba", en: "fish" },
+                { emoji: "🐬", name: "delfín", en: "dolphin" },
+                { emoji: "🐳", name: "velryba", en: "whale" },
+                { emoji: "🦈", name: "žralok", en: "shark" },
+                { emoji: "🐊", name: "krokodýl", en: "crocodile" },
+                { emoji: "🦓", name: "zebra", en: "zebra" },
+                { emoji: "🦍", name: "gorila", en: "gorilla" },
+                { emoji: "🐘", name: "slon", en: "elephant" },
+                { emoji: "🦛", name: "hroch", en: "hippo" },
+                { emoji: "🐪", name: "velbloud", en: "camel" },
+                { emoji: "🦒", name: "žirafa", en: "giraffe" },
+                { emoji: "🦘", name: "klokan", en: "kangaroo" },
+                { emoji: "🐑", name: "ovce", en: "sheep" },
+                { emoji: "🦙", name: "lama", en: "llama" },
+                { emoji: "🐐", name: "koza", en: "goat" },
+                { emoji: "🦌", name: "jelen", en: "deer" },
+                { emoji: "🐓", name: "kohout", en: "rooster" },
+                { emoji: "🦃", name: "krocan", en: "turkey" },
+                { emoji: "🦚", name: "páv", en: "peacock" },
+                { emoji: "🦜", name: "papoušek", en: "parrot" },
+                { emoji: "🦢", name: "labuť", en: "swan" },
+                { emoji: "🦩", name: "plameňák", en: "flamingo" },
+                { emoji: "🦝", name: "mýval", en: "raccoon" },
+                { emoji: "🦫", name: "bobr", en: "beaver" },
+                { emoji: "🦦", name: "vydra", en: "otter" },
+                { emoji: "🦥", name: "lenochod", en: "sloth" },
+                { emoji: "🍎", name: "jablko", en: "apple" },
+                { emoji: "🍐", name: "hruška", en: "pear" },
+                { emoji: "🍊", name: "pomeranč", en: "orange" },
+                { emoji: "🍋", name: "citron", en: "lemon" },
+                { emoji: "🍌", name: "banán", en: "banana" },
+                { emoji: "🍉", name: "meloun", en: "watermelon" },
+                { emoji: "🍇", name: "hrozny", en: "grapes", plural: true, enPlural: true },
+                { emoji: "🍓", name: "jahoda", en: "strawberry" },
+                { emoji: "🍒", name: "třešně", en: "cherries", plural: true, enPlural: true },
+                { emoji: "🍑", name: "broskev", en: "peach" },
+                { emoji: "🥭", name: "mango", en: "mango" },
+                { emoji: "🍍", name: "ananas", en: "pineapple" },
+                { emoji: "🥥", name: "kokos", en: "coconut" },
+                { emoji: "🥝", name: "kiwi", en: "kiwi" },
+                { emoji: "🍅", name: "rajče", en: "tomato" },
+                { emoji: "🥑", name: "avokádo", en: "avocado" },
+                { emoji: "🥦", name: "brokolice", en: "broccoli" },
+                { emoji: "🥒", name: "okurka", en: "cucumber" },
+                { emoji: "🌽", name: "kukuřice", en: "corn" },
+                { emoji: "🥕", name: "mrkev", en: "carrot" },
+                { emoji: "🧄", name: "česnek", en: "garlic" },
+                { emoji: "🧅", name: "cibule", en: "onion" },
+                { emoji: "🥔", name: "brambora", en: "potato" },
+                { emoji: "🍞", name: "chleba", en: "bread" },
+                { emoji: "🧀", name: "sýr", en: "cheese" },
+                { emoji: "🥚", name: "vajíčko", en: "egg" },
+                { emoji: "🧈", name: "máslo", en: "butter" },
+                { emoji: "🥞", name: "palačinky", en: "pancakes", plural: true, enPlural: true },
+                { emoji: "🧇", name: "vafle", en: "waffle" },
+                { emoji: "🥓", name: "slanina", en: "bacon" },
+                { emoji: "🌭", name: "párek", en: "hot dog" },
+                { emoji: "🍔", name: "hamburger", en: "hamburger" },
+                { emoji: "🍟", name: "hranolky", en: "fries", plural: true, enPlural: true },
+                { emoji: "🍕", name: "pizza", en: "pizza" },
+                { emoji: "🥪", name: "sendvič", en: "sandwich" },
+                { emoji: "🌮", name: "taco", en: "taco" },
+                { emoji: "🍝", name: "špagety", en: "spaghetti", plural: true },
+                { emoji: "🍜", name: "nudle", en: "noodles", plural: true, enPlural: true },
+                { emoji: "🍲", name: "polévka", en: "soup" },
+                { emoji: "🍣", name: "sushi", en: "sushi" },
+                { emoji: "🍚", name: "rýže", en: "rice" },
+                { emoji: "🍦", name: "zmrzlina", en: "ice cream" },
+                { emoji: "🍩", name: "donut", en: "donut" },
+                { emoji: "🍪", name: "sušenka", en: "cookie" },
+                { emoji: "🎂", name: "dort", en: "cake" },
+                { emoji: "🧁", name: "dortík", en: "cupcake" },
+                { emoji: "🥧", name: "koláč", en: "pie" },
+                { emoji: "🍫", name: "čokoláda", en: "chocolate" },
+                { emoji: "🍬", name: "bonbon", en: "candy" },
+                { emoji: "🍭", name: "lízátko", en: "lollipop" },
+                { emoji: "🍯", name: "med", en: "honey" },
+                { emoji: "🥛", name: "mléko", en: "milk" },
+                { emoji: "🧃", name: "džus", en: "juice" },
+                { emoji: "⌚", name: "hodinky", en: "watch", plural: true },
+                { emoji: "📱", name: "telefon", en: "phone" },
+                { emoji: "💻", name: "počítač", en: "computer" },
+                { emoji: "💡", name: "žárovka", en: "light bulb" },
+                { emoji: "🔦", name: "baterka", en: "flashlight" },
+                { emoji: "🕯️", name: "svíčka", en: "candle" },
+                { emoji: "📚", name: "knihy", en: "books", plural: true, enPlural: true },
+                { emoji: "📖", name: "kniha", en: "book" },
+                { emoji: "✏️", name: "tužka", en: "pencil" },
+                { emoji: "🖍️", name: "pastelka", en: "crayon" },
+                { emoji: "📷", name: "fotoaparát", en: "camera" },
+                { emoji: "📺", name: "televize", en: "TV" },
+                { emoji: "🎹", name: "klavír", en: "piano" },
+                { emoji: "🥁", name: "buben", en: "drum" },
+                { emoji: "🎸", name: "kytara", en: "guitar" },
+                { emoji: "🎺", name: "trumpeta", en: "trumpet" },
+                { emoji: "🎤", name: "mikrofon", en: "microphone" },
+                { emoji: "🎧", name: "sluchátka", en: "headphones", plural: true, enPlural: true },
+                { emoji: "🧸", name: "medvídek", en: "teddy bear" },
+                { emoji: "🪁", name: "drak", en: "kite" },
+                { emoji: "🎈", name: "balónek", en: "balloon" },
+                { emoji: "🎁", name: "dárek", en: "present" },
+                { emoji: "🎀", name: "mašle", en: "bow" },
+                { emoji: "🩹", name: "náplast", en: "band-aid" },
+                { emoji: "🪥", name: "kartáček", en: "toothbrush" },
+                { emoji: "🧼", name: "mýdlo", en: "soap" },
+                { emoji: "🪣", name: "kbelík", en: "bucket" },
+                { emoji: "🧹", name: "koště", en: "broom" },
+                { emoji: "🔑", name: "klíč", en: "key" },
+                { emoji: "🔒", name: "zámek", en: "lock" },
+                { emoji: "🚪", name: "dveře", en: "door", plural: true },
+                { emoji: "🪑", name: "židle", en: "chair" },
+                { emoji: "🛏️", name: "postel", en: "bed" },
+                { emoji: "🛁", name: "vana", en: "bathtub" },
+                { emoji: "🪞", name: "zrcadlo", en: "mirror" },
+                { emoji: "👓", name: "brýle", en: "glasses", plural: true, enPlural: true },
+                { emoji: "👕", name: "tričko", en: "t-shirt" },
+                { emoji: "👖", name: "kalhoty", en: "pants", plural: true, enPlural: true },
+                { emoji: "🧣", name: "šála", en: "scarf" },
+                { emoji: "🧤", name: "rukavice", en: "gloves", plural: true, enPlural: true },
+                { emoji: "🧥", name: "kabát", en: "coat" },
+                { emoji: "🧦", name: "ponožky", en: "socks", plural: true, enPlural: true },
+                { emoji: "👗", name: "šaty", en: "dress", plural: true },
+                { emoji: "👟", name: "tenisky", en: "sneakers", plural: true, enPlural: true },
+                { emoji: "👢", name: "boty", en: "boots", plural: true, enPlural: true },
+                { emoji: "👑", name: "koruna", en: "crown" },
+                { emoji: "👒", name: "klobouk", en: "hat" },
+                { emoji: "🧢", name: "čepice", en: "cap" },
+                { emoji: "💍", name: "prsten", en: "ring" },
+                { emoji: "💎", name: "diamant", en: "diamond" },
+                { emoji: "🎒", name: "batoh", en: "backpack" },
+                { emoji: "☂️", name: "deštník", en: "umbrella" },
+                { emoji: "🏀", name: "basketbal", en: "basketball" },
+                { emoji: "⚽", name: "fotbal", en: "soccer ball" },
+                { emoji: "🏈", name: "míč", en: "ball" },
+                { emoji: "⚾", name: "baseball", en: "baseball" },
+                { emoji: "🎾", name: "tenis", en: "tennis ball" },
+                { emoji: "🛷", name: "sáňky", en: "sled", plural: true },
+                { emoji: "🛹", name: "skateboard", en: "skateboard" },
+                { emoji: "🚲", name: "kolo", en: "bike" },
+                { emoji: "🛴", name: "koloběžka", en: "scooter" },
+                { emoji: "🚗", name: "auto", en: "car" },
+                { emoji: "🚕", name: "taxík", en: "taxi" },
+                { emoji: "🚌", name: "autobus", en: "bus" },
+                { emoji: "🚒", name: "hasičské auto", en: "fire truck" },
+                { emoji: "🚑", name: "sanitka", en: "ambulance" },
+                { emoji: "🚓", name: "policie", en: "police car" },
+                { emoji: "🚜", name: "traktor", en: "tractor" },
+                { emoji: "🚂", name: "vlak", en: "train" },
+                { emoji: "✈️", name: "letadlo", en: "airplane" },
+                { emoji: "🚀", name: "raketa", en: "rocket" },
+                { emoji: "🚁", name: "vrtulník", en: "helicopter" },
+                { emoji: "⛵", name: "loďka", en: "boat" },
+                { emoji: "🚢", name: "loď", en: "ship" },
+                { emoji: "🌸", name: "květ", en: "flower" },
+                { emoji: "🌹", name: "růže", en: "rose" },
+                { emoji: "🌻", name: "slunečnice", en: "sunflower" },
+                { emoji: "🌷", name: "tulipán", en: "tulip" },
+                { emoji: "🌲", name: "strom", en: "tree" },
+                { emoji: "🌴", name: "palma", en: "palm tree" },
+                { emoji: "🌵", name: "kaktus", en: "cactus" },
+                { emoji: "🍄", name: "houba", en: "mushroom" },
+                { emoji: "🍁", name: "list", en: "leaf" },
+                { emoji: "💐", name: "kytice", en: "bouquet" },
+                { emoji: "☀️", name: "sluníčko", en: "sun" },
+                { emoji: "🌙", name: "měsíc", en: "moon" },
+                { emoji: "⭐", name: "hvězda", en: "star" },
+                { emoji: "☁️", name: "mrak", en: "cloud" },
+                { emoji: "🌧️", name: "déšť", en: "rain" },
+                { emoji: "❄️", name: "sněhová vločka", en: "snowflake" },
+                { emoji: "⛄", name: "sněhulák", en: "snowman" },
+                { emoji: "🌈", name: "duha", en: "rainbow" },
+                { emoji: "🌊", name: "vlna", en: "wave" },
+                { emoji: "🔥", name: "oheň", en: "fire" },
+                { emoji: "⚡", name: "blesk", en: "lightning" },
+                { emoji: "🏠", name: "dům", en: "house" },
+                { emoji: "🏥", name: "nemocnice", en: "hospital" },
+                { emoji: "🏫", name: "škola", en: "school" },
+                { emoji: "🏰", name: "hrad", en: "castle" },
+                { emoji: "⛺", name: "stan", en: "tent" },
+                { emoji: "🏖️", name: "pláž", en: "beach" },
+                { emoji: "🏝️", name: "ostrov", en: "island" },
+                { emoji: "🏔️", name: "hora", en: "mountain" },
+                { emoji: "🌋", name: "sopka", en: "volcano" }
+            ]
+        };
+
+        // Game State
+        let currentMode = null;
+        let questions = [];
+        let currentIndex = 0;
+        let wrongAttempts = 0;
+
+        /* ==================== SPEECH ==================== */
+        const synth = window.speechSynthesis;
+        let csVoice = null;
+        let enVoice = null;
+
+        function findVoiceFor(lang) {
+            const voices = synth.getVoices();
+            if (!voices.length) return null;
+            if (lang === 'cs') {
+                const preferred = ['Zuzana', 'Iveta', 'Google čeština', 'Microsoft Jakub', 'Microsoft Iveta'];
+                for (const p of preferred) { const f = voices.find(v => v.name.includes(p)); if (f) return f; }
+                const cz = voices.find(v => v.lang && v.lang.startsWith('cs'));
+                return cz || voices[0];
+            } else {
+                const preferred = ['Samantha', 'Karen', 'Daniel', 'Google US English', 'Google UK English Female', 'Microsoft Zira', 'Microsoft Aria'];
+                for (const p of preferred) { const f = voices.find(v => v.name.includes(p)); if (f) return f; }
+                const en = voices.find(v => v.lang && v.lang.startsWith('en'));
+                return en || voices[0];
+            }
+        }
+        function initVoices() {
+            csVoice = findVoiceFor('cs');
+            enVoice = findVoiceFor('en');
+        }
+        if (synth) { initVoices(); synth.onvoiceschanged = initVoices; }
+
+        function speak(text) {
+            if (!synth) return;
+            synth.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            const v = currentLang === 'cs' ? csVoice : enVoice;
+            if (v) u.voice = v;
+            u.lang = currentLang === 'cs' ? 'cs-CZ' : 'en-US';
+            u.rate = 0.9;
+            u.pitch = 1.05;
+            synth.speak(u);
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /* ==================== LANGUAGE SWITCH ==================== */
+        function setLang(lang) {
+            if (lang === currentLang) return;
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.getElementById('lang-cs').classList.toggle('active', lang === 'cs');
+            document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+
+            // Update all static labels
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (ui[lang][key] !== undefined) el.textContent = ui[lang][key];
+            });
+
+            if (synth) synth.cancel();
+
+            // Re-render dynamic content in the new language
+            if (document.getElementById('game-screen').classList.contains('active')) {
+                loadQuestion();
+            } else if (document.getElementById('vocab-browse-screen').classList.contains('active')) {
+                updateVocabDisplay();
+            } else if (document.getElementById('explore-screen').classList.contains('active')) {
+                populateExploreGrid();
+            }
+        }
+
+        /* ==================== GAME FLOW ==================== */
+        function startGame(mode) {
+            currentMode = mode;
+            if (mode === 'newWords') {
+                questions = shuffle(gameData[mode]).slice(0, 12);
+            } else if (mode === 'colors') {
+                questions = shuffle(gameData[mode]).slice(0, 10);
+            } else if (mode === 'numbers') {
+                questions = shuffle(gameData[mode]).slice(0, 10);
+            } else {
+                questions = shuffle(gameData[mode]);
+            }
+            currentIndex = 0;
+            wrongAttempts = 0;
+            document.getElementById('home-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+            renderProgressDots();
+            loadQuestion();
+        }
+
+        function goHome() {
+            ['game-screen', 'vocab-category-screen', 'vocab-browse-screen', 'surprise-screen', 'explore-screen']
+                .forEach(id => document.getElementById(id).classList.remove('active'));
+            document.getElementById('home-screen').classList.add('active');
+            if (synth) synth.cancel();
+        }
+
+        function renderProgressDots() {
+            const container = document.getElementById('progress-dots');
+            container.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (i < currentIndex) dot.classList.add('filled');
+                if (i === currentIndex) dot.classList.add('current');
+                container.appendChild(dot);
+            }
+        }
+
+        function loadQuestion() {
+            const q = questions[currentIndex];
+            wrongAttempts = 0;
+            document.getElementById('progress-text').textContent = `${currentIndex + 1} / ${questions.length}`;
+            renderProgressDots();
+            if (currentMode === 'colors') loadColorQuestion(q);
+            else if (currentMode === 'eating') loadEatingQuestion(q);
+            else if (currentMode === 'bigSmall') loadBigSmallQuestion(q);
+            else if (currentMode === 'numbers') loadNumberQuestion(q);
+            else if (currentMode === 'shapes') loadShapesQuestion(q);
+            else if (currentMode === 'homes') loadHomesQuestion(q);
+            else if (currentMode === 'speed') loadSpeedQuestion(q);
+            else if (currentMode === 'matching') loadMatchingQuestion(q);
+            else if (currentMode === 'newWords') loadNewWordsQuestion(q);
+        }
+
+        function generateColorOptions(correctAnswer) {
+            const wrongColors = colorKeys.filter(c => c !== correctAnswer);
+            const shuffledWrong = shuffle(wrongColors);
+            return shuffle([correctAnswer, shuffledWrong[0], shuffledWrong[1]]);
+        }
+
+        function loadColorQuestion(q) {
+            document.getElementById('main-emoji').textContent = q.emoji;
+            document.getElementById('main-emoji').style.fontSize = '120px';
+            const isEN = currentLang === 'en';
+            document.getElementById('sentence').innerHTML = isEN
+                ? `The ${q.en} is <span class="blank">___</span>`
+                : `${q.name} je <span class="blank">___</span>`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            const options = generateColorOptions(q.answer);
+            options.forEach(colorKey => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn color-${colorKey}`;
+                const sentence = isEN
+                    ? `The ${q.en} is ${colorEN[q.answer]}!`
+                    : `${q.name} je ${colorForms[q.answer][q.gender]}!`;
+                btn.onclick = () => checkAnswer(colorKey, q.answer, sentence, btn);
+                optionsContainer.appendChild(btn);
+            });
+            speak(isEN ? `What color is the ${q.en}?` : `Jakou barvu má ${q.name}?`);
+        }
+
+        function loadEatingQuestion(q) {
+            document.getElementById('main-emoji').textContent = q.animal;
+            document.getElementById('main-emoji').style.fontSize = '120px';
+            const isEN = currentLang === 'en';
+            document.getElementById('sentence').innerHTML = isEN
+                ? `The ${q.en} eats <span class="blank">___</span>`
+                : `${q.name} jí <span class="blank">___</span>`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            shuffle(q.options).forEach(food => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn food';
+                btn.textContent = food;
+                const sentence = isEN ? `The ${q.en} eats ${q.enFood}!` : `${q.name} jí ${q.foodName}!`;
+                btn.onclick = () => checkAnswer(food, q.food, sentence, btn);
+                optionsContainer.appendChild(btn);
+            });
+            speak(isEN ? `What does the ${q.en} eat?` : `Co jí ${q.name}?`);
+        }
+
+        function loadBigSmallQuestion(q) {
+            document.getElementById('main-emoji').textContent = q.emoji;
+            document.getElementById('main-emoji').style.fontSize = '120px';
+            const isEN = currentLang === 'en';
+            document.getElementById('sentence').innerHTML = isEN
+                ? `The ${q.en} is <span class="blank">___</span>`
+                : `${q.name} je <span class="blank">___</span>`;
+
+            const sentence = isEN
+                ? `The ${q.en} is ${sizeEN[q.answer]}!`
+                : `${q.name} je ${sizeForms[q.answer][q.gender]}!`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            shuffle(['big', 'small']).forEach(sizeKey => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn size';
+                const displayText = isEN ? sizeEN[sizeKey] : sizeForms[sizeKey][q.gender];
+                btn.textContent = sizeKey === 'big' ? `🐘 ${displayText.toUpperCase()}` : `🐜 ${displayText}`;
+                btn.onclick = () => checkAnswer(sizeKey, q.answer, sentence, btn);
+                optionsContainer.appendChild(btn);
+            });
+            if (isEN) speak(`Is the ${q.en} big or small?`);
+            else speak(`Je ${q.name} ${sizeForms.big[q.gender]} nebo ${sizeForms.small[q.gender]}?`);
+        }
+
+        const fingerHands = ['☝️', '✌️', '🤟', '🖖', '🖐️'];
+
+        function loadNumberQuestion(q) {
+            const emojiDisplay = (q.emoji + ' ').repeat(q.count).trim();
+            document.getElementById('main-emoji').textContent = emojiDisplay;
+            document.getElementById('main-emoji').style.fontSize = q.count > 3 ? '80px' : '100px';
+            const isEN = currentLang === 'en';
+            document.getElementById('sentence').innerHTML = isEN
+                ? `How many ${q.enPlural} do you see? <span class="blank">___</span>`
+                : `Kolik vidíš ${q.genitive}? <span class="blank">___</span>`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            const correctAnswer = q.count;
+            [1, 2, 3, 4, 5].forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn finger';
+                const dots = '●'.repeat(num);
+                btn.innerHTML = `<span>${fingerHands[num - 1]}</span><span class="dots">${dots}</span>`;
+                const noun = num === 1 ? q.enSing : q.enPlural;
+                const sentence = isEN ? `I see ${enCount[num - 1]} ${noun}!` : `Vidím ${q.answers[num - 1]}!`;
+                btn.onclick = () => checkAnswer(num, correctAnswer, sentence, btn);
+                optionsContainer.appendChild(btn);
+            });
+            speak(isEN ? `How many ${q.enPlural} do you see?` : `Kolik vidíš ${q.genitive}?`);
+        }
+
+        function loadShapesQuestion(q) {
+            document.getElementById('main-emoji').textContent = q.emoji;
+            document.getElementById('main-emoji').style.fontSize = '120px';
+            const isEN = currentLang === 'en';
+            document.getElementById('sentence').innerHTML = isEN
+                ? `The ${q.en} is a <span class="blank">___</span>`
+                : `${q.name} je <span class="blank">___</span>`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            shuffle(q.options).forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn shape';
+                btn.textContent = option;
+                const sentence = isEN ? `The ${q.en} is a ${q.enShape}!` : `${q.name} je ${q.answerName}!`;
+                btn.onclick = () => checkAnswer(option, q.answer, sentence, btn);
+                optionsContainer.appendChild(btn);
+            });
+            speak(isEN ? `What shape is the ${q.en}?` : `Jaký tvar má ${q.name}?`);
+        }
+
+        function loadHomesQuestion(q) {
+            document.getElementById('main-emoji').textContent = q.emoji;
+            document.getElementById('main-emoji').style.fontSize = '120px';
+            const isEN = currentLang === 'en';
+            document.getElementById('sentence').innerHTML = isEN
+                ? `The ${q.en} lives <span class="blank">___</span>`
+                : `${q.name} žije <span class="blank">___</span>`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            shuffle(q.options).forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn home';
+                btn.textContent = option;
+                const sentence = isEN
+                    ? `The ${q.en} lives ${q.enPrep} the ${q.enPlace}!`
+                    : `${q.name} žije ${q.preposition} ${q.answerName}!`;
+                btn.onclick = () => checkAnswer(option, q.answer, sentence, btn);
+                optionsContainer.appendChild(btn);
+            });
+            speak(isEN ? `Where does the ${q.en} live?` : `Kde žije ${q.name}?`);
+        }
+
+        function loadSpeedQuestion(q) {
+            document.getElementById('main-emoji').textContent = q.emoji;
+            document.getElementById('main-emoji').style.fontSize = '120px';
+            const isEN = currentLang === 'en';
+            document.getElementById('sentence').innerHTML = isEN
+                ? `The ${q.en} is <span class="blank">___</span>`
+                : `${q.name} je <span class="blank">___</span>`;
+
+            const sentence = isEN
+                ? `The ${q.en} is ${speedEN[q.answer]}!`
+                : `${q.name} je ${speedForms[q.answer][q.gender]}!`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            shuffle(['fast', 'slow']).forEach(speedKey => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn speed-opt';
+                const displayText = isEN ? speedEN[speedKey] : speedForms[speedKey][q.gender];
+                btn.textContent = speedKey === 'fast' ? `🐇 ${displayText}` : `🐢 ${displayText}`;
+                btn.onclick = () => checkAnswer(speedKey, q.answer, sentence, btn);
+                optionsContainer.appendChild(btn);
+            });
+            if (isEN) speak(`Is the ${q.en} fast or slow?`);
+            else speak(`Je ${q.name} ${speedForms.fast[q.gender]} nebo ${speedForms.slow[q.gender]}?`);
+        }
+
+        function loadMatchingQuestion(q) {
+            document.getElementById('main-emoji').textContent = q.emoji;
+            document.getElementById('main-emoji').style.fontSize = '120px';
+            const isEN = currentLang === 'en';
+            document.getElementById('sentence').innerHTML = isEN
+                ? `What goes with the ${q.en}? <span class="blank">___</span>`
+                : `Co patří k ${q.dative}? <span class="blank">___</span>`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            shuffle(q.options).forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn match';
+                btn.textContent = option;
+                const sentence = isEN
+                    ? `The ${q.enAnswer} goes with the ${q.en}!`
+                    : `K ${q.dative} patří ${q.answerName}!`;
+                btn.onclick = () => checkAnswer(option, q.answer, sentence, btn);
+                optionsContainer.appendChild(btn);
+            });
+            speak(isEN ? `What goes with the ${q.en}?` : `Co patří k ${q.dative}?`);
+        }
+
+        function loadNewWordsQuestion(q) {
+            document.getElementById('main-emoji').textContent = q.emoji;
+            document.getElementById('main-emoji').style.fontSize = '150px';
+            const isEN = currentLang === 'en';
+            const displayWord = isEN ? q.en : q.name;
+            document.getElementById('sentence').innerHTML = `<span class="word-display">${displayWord}</span>`;
+
+            let phrase;
+            if (isEN) {
+                phrase = q.enPlural ? `These are ${q.en}` : `This is ${enArticle(q.en)} ${q.en}`;
+            } else {
+                phrase = `To ${q.plural ? "jsou" : "je"} ${q.name}`;
+            }
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            const sayAgainBtn = document.createElement('button');
+            sayAgainBtn.className = 'option-btn next-btn';
+            sayAgainBtn.innerHTML = '🔊';
+            sayAgainBtn.onclick = () => speak(phrase);
+            optionsContainer.appendChild(sayAgainBtn);
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'option-btn next-btn';
+            nextBtn.innerHTML = '➡️';
+            nextBtn.onclick = () => {
+                currentIndex++;
+                if (currentIndex >= questions.length) showFinalCelebration();
+                else loadQuestion();
+            };
+            optionsContainer.appendChild(nextBtn);
+            speak(phrase);
+        }
+
+        function checkAnswer(selected, correct, sentence, btnElement) {
+            if (selected === correct) {
+                btnElement.classList.add('correct');
+                showCelebration(sentence);
+            } else {
+                wrongAttempts++;
+                btnElement.classList.add('shake');
+                setTimeout(() => btnElement.classList.remove('shake'), 500);
+                if (wrongAttempts >= 2) {
+                    const options = document.querySelectorAll('.option-btn');
+                    options.forEach(opt => {
+                        if (currentMode === 'colors') {
+                            if (opt.classList.contains(`color-${correct}`)) opt.style.animation = 'pop 0.5s ease-in-out infinite';
+                        } else if (currentMode === 'eating' || currentMode === 'matching' || currentMode === 'shapes' || currentMode === 'homes') {
+                            if (opt.textContent === correct) opt.style.animation = 'pop 0.5s ease-in-out infinite';
+                        } else if (currentMode === 'bigSmall') {
+                            const t = opt.textContent;
+                            if ((correct === 'big' && t.includes('🐘')) || (correct === 'small' && t.includes('🐜'))) opt.style.animation = 'pop 0.5s ease-in-out infinite';
+                        } else if (currentMode === 'speed') {
+                            const t = opt.textContent;
+                            if ((correct === 'fast' && t.includes('🐇')) || (correct === 'slow' && t.includes('🐢'))) opt.style.animation = 'pop 0.5s ease-in-out infinite';
+                        } else if (currentMode === 'numbers') {
+                            const dots = opt.querySelector('.dots');
+                            if (dots && dots.textContent.length === correct) opt.style.animation = 'pop 0.5s ease-in-out infinite';
+                        }
+                    });
+                }
+            }
+        }
+
+        function showCelebration(sentence) {
+            const celebration = document.getElementById('celebration');
+            const content = document.getElementById('celebration-content');
+            content.innerHTML = `
+                <div class="celebration-emoji">⭐</div>
+                <div class="celebration-sentence">${sentence}</div>
+                <div class="celebration-stars">⭐⭐⭐</div>`;
+            celebration.classList.add('active');
+            createConfetti();
+            speak(sentence);
+            setTimeout(() => {
+                celebration.classList.remove('active');
+                currentIndex++;
+                if (currentIndex >= questions.length) showFinalCelebration();
+                else loadQuestion();
+            }, 2500);
+        }
+
+        function showFinalCelebration() {
+            const celebration = document.getElementById('celebration');
+            const content = document.getElementById('celebration-content');
+            content.innerHTML = `
+                <div class="final-celebration">
+                    <div class="celebration-emoji">🎉</div>
+                    <div class="final-message">${T('greatJob')}</div>
+                    <div class="celebration-stars">⭐⭐⭐⭐⭐</div>
+                    <button class="play-again-btn" onclick="goHomeFromCelebration()">${T('playAgain')}</button>
+                </div>`;
+            celebration.classList.add('active');
+            createConfetti();
+            createConfetti();
+            speak(T('greatJob'));
+        }
+
+        function goHomeFromCelebration() {
+            document.getElementById('celebration').classList.remove('active');
+            goHome();
+        }
+
+        function createConfetti() {
+            const colors = ['#FF9FC0', '#FFE0A0', '#8FE0CE', '#C5B6F7', '#A8D4FF', '#FFC2A8'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '4px';
+                    confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                    confetti.style.height = confetti.style.width;
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 30);
+            }
+        }
+
+        /* ==================== VOCABULARY ==================== */
+        const vocabData = {
+            fruits: [
+                { emoji: '🍎', word: 'Jablko', en: 'Apple' }, { emoji: '🍌', word: 'Banán', en: 'Banana' },
+                { emoji: '🍓', word: 'Jahoda', en: 'Strawberry' }, { emoji: '🍊', word: 'Pomeranč', en: 'Orange' },
+                { emoji: '🍇', word: 'Hrozny', en: 'Grapes' }, { emoji: '🍉', word: 'Meloun', en: 'Watermelon' },
+                { emoji: '🍑', word: 'Broskev', en: 'Peach' }, { emoji: '🍒', word: 'Třešně', en: 'Cherries' },
+                { emoji: '🍐', word: 'Hruška', en: 'Pear' }, { emoji: '🥝', word: 'Kiwi', en: 'Kiwi' },
+                { emoji: '🍍', word: 'Ananas', en: 'Pineapple' }, { emoji: '🥭', word: 'Mango', en: 'Mango' },
+                { emoji: '🍋', word: 'Citron', en: 'Lemon' }, { emoji: '🫐', word: 'Borůvky', en: 'Blueberries' },
+                { emoji: '🥥', word: 'Kokos', en: 'Coconut' }, { emoji: '🥑', word: 'Avokádo', en: 'Avocado' },
+                { emoji: '🫒', word: 'Oliva', en: 'Olive' }
+            ],
+            vegetables: [
+                { emoji: '🥕', word: 'Mrkev', en: 'Carrot' }, { emoji: '🥦', word: 'Brokolice', en: 'Broccoli' },
+                { emoji: '🥔', word: 'Brambora', en: 'Potato' }, { emoji: '🍅', word: 'Rajče', en: 'Tomato' },
+                { emoji: '🥒', word: 'Okurka', en: 'Cucumber' }, { emoji: '🌽', word: 'Kukuřice', en: 'Corn' },
+                { emoji: '🥬', word: 'Salát', en: 'Lettuce' }, { emoji: '🫑', word: 'Paprika', en: 'Pepper' },
+                { emoji: '🧅', word: 'Cibule', en: 'Onion' }, { emoji: '🧄', word: 'Česnek', en: 'Garlic' },
+                { emoji: '🍆', word: 'Lilek', en: 'Eggplant' }, { emoji: '🍄', word: 'Houba', en: 'Mushroom' },
+                { emoji: '🎃', word: 'Dýně', en: 'Pumpkin' },
+                { emoji: '🌶️', word: 'Chilli', en: 'Chili' }, { emoji: '🫛', word: 'Hrášek', en: 'Peas' },
+                { emoji: '🫘', word: 'Fazole', en: 'Beans' }
+            ],
+            farm: [
+                { emoji: '🐮', word: 'Kráva', en: 'Cow' }, { emoji: '🐷', word: 'Prase', en: 'Pig' },
+                { emoji: '🐔', word: 'Slepice', en: 'Hen' }, { emoji: '🐑', word: 'Ovce', en: 'Sheep' },
+                { emoji: '🐴', word: 'Kůň', en: 'Horse' }, { emoji: '🐐', word: 'Koza', en: 'Goat' },
+                { emoji: '🦆', word: 'Kachna', en: 'Duck' }, { emoji: '🐰', word: 'Králík', en: 'Rabbit' },
+                { emoji: '🦃', word: 'Krocan', en: 'Turkey' }, { emoji: '🐓', word: 'Kohout', en: 'Rooster' },
+                { emoji: '🐈', word: 'Kočka', en: 'Cat' }, { emoji: '🐕', word: 'Pes', en: 'Dog' },
+                { emoji: '🐤', word: 'Kuřátko', en: 'Chick' },
+                { emoji: '🪿', word: 'Husa', en: 'Goose' }, { emoji: '🐏', word: 'Beran', en: 'Ram' }
+            ],
+            jungle: [
+                { emoji: '🦁', word: 'Lev', en: 'Lion' }, { emoji: '🐯', word: 'Tygr', en: 'Tiger' },
+                { emoji: '🐘', word: 'Slon', en: 'Elephant' }, { emoji: '🐵', word: 'Opice', en: 'Monkey' },
+                { emoji: '🦓', word: 'Zebra', en: 'Zebra' }, { emoji: '🦒', word: 'Žirafa', en: 'Giraffe' },
+                { emoji: '🐍', word: 'Had', en: 'Snake' }, { emoji: '🐻', word: 'Medvěd', en: 'Bear' },
+                { emoji: '🦏', word: 'Nosorožec', en: 'Rhino' }, { emoji: '🦛', word: 'Hroch', en: 'Hippo' },
+                { emoji: '🐆', word: 'Leopard', en: 'Leopard' }, { emoji: '🐺', word: 'Vlk', en: 'Wolf' },
+                { emoji: '🦊', word: 'Liška', en: 'Fox' }, { emoji: '🐨', word: 'Koala', en: 'Koala' },
+                { emoji: '🦘', word: 'Klokan', en: 'Kangaroo' }, { emoji: '🐪', word: 'Velbloud', en: 'Camel' },
+                { emoji: '🐊', word: 'Krokodýl', en: 'Crocodile' }, { emoji: '🦅', word: 'Orel', en: 'Eagle' },
+                { emoji: '🦉', word: 'Sova', en: 'Owl' }, { emoji: '🦜', word: 'Papoušek', en: 'Parrot' },
+                { emoji: '🐼', word: 'Panda', en: 'Panda' },
+                { emoji: '🦍', word: 'Gorila', en: 'Gorilla' }, { emoji: '🦧', word: 'Orangutan', en: 'Orangutan' },
+                { emoji: '🦥', word: 'Lenochod', en: 'Sloth' }, { emoji: '🦎', word: 'Ještěrka', en: 'Lizard' }
+            ],
+            sea: [
+                { emoji: '🦀', word: 'Krab', en: 'Crab' }, { emoji: '🦐', word: 'Kreveta', en: 'Shrimp' },
+                { emoji: '🐟', word: 'Ryba', en: 'Fish' }, { emoji: '🦈', word: 'Žralok', en: 'Shark' },
+                { emoji: '🐬', word: 'Delfín', en: 'Dolphin' }, { emoji: '🐳', word: 'Velryba', en: 'Whale' },
+                { emoji: '🦭', word: 'Tuleň', en: 'Seal' }, { emoji: '🐙', word: 'Chobotnice', en: 'Octopus' },
+                { emoji: '🐠', word: 'Rybička', en: 'Little fish' }, { emoji: '🐚', word: 'Mušle', en: 'Shell' },
+                { emoji: '🌊', word: 'Vlna', en: 'Wave' }, { emoji: '🐢', word: 'Želva', en: 'Turtle' },
+                { emoji: '🦞', word: 'Humr', en: 'Lobster' },
+                { emoji: '🦑', word: 'Oliheň', en: 'Squid' }, { emoji: '🪼', word: 'Medúza', en: 'Jellyfish' },
+                { emoji: '🪸', word: 'Korál', en: 'Coral' }
+            ],
+            house: [
+                { emoji: '🛋️', word: 'Gauč', en: 'Couch' }, { emoji: '🪑', word: 'Židle', en: 'Chair' },
+                { emoji: '🛏️', word: 'Postel', en: 'Bed' }, { emoji: '🪞', word: 'Zrcadlo', en: 'Mirror' },
+                { emoji: '🪟', word: 'Okno', en: 'Window' }, { emoji: '🚪', word: 'Dveře', en: 'Door' },
+                { emoji: '💡', word: 'Světlo', en: 'Light' }, { emoji: '📺', word: 'Televize', en: 'TV' },
+                { emoji: '🛁', word: 'Vana', en: 'Bathtub' }, { emoji: '🚿', word: 'Sprcha', en: 'Shower' },
+                { emoji: '🧹', word: 'Koště', en: 'Broom' }, { emoji: '🪣', word: 'Kbelík', en: 'Bucket' },
+                { emoji: '🚽', word: 'Záchod', en: 'Toilet' }, { emoji: '🕰️', word: 'Hodiny', en: 'Clock' },
+                { emoji: '🍽️', word: 'Talíř', en: 'Plate' }, { emoji: '🥄', word: 'Lžíce', en: 'Spoon' },
+                { emoji: '🪜', word: 'Žebřík', en: 'Ladder' }, { emoji: '🗑️', word: 'Koš', en: 'Trash can' }
+            ],
+            family: [
+                { emoji: '👩', word: 'Máma', en: 'Mom' }, { emoji: '👨', word: 'Táta', en: 'Dad' },
+                { emoji: '👶', word: 'Miminko', en: 'Baby' }, { emoji: '🧒', word: 'Dítě', en: 'Child' },
+                { emoji: '👵', word: 'Babička', en: 'Grandma' }, { emoji: '👴', word: 'Dědeček', en: 'Grandpa' },
+                { emoji: '👧', word: 'Holčička', en: 'Girl' }, { emoji: '👦', word: 'Chlapeček', en: 'Boy' },
+                { emoji: '👩‍👧', word: 'Máma a dcera', en: 'Mom and daughter' }, { emoji: '👨‍👦', word: 'Táta a syn', en: 'Dad and son' },
+                { emoji: '👨‍👩‍👧‍👦', word: 'Rodina', en: 'Family' }
+            ],
+            body: [
+                { emoji: '👤', word: 'Hlava', en: 'Head' }, { emoji: '👁️', word: 'Oko', en: 'Eye' },
+                { emoji: '👃', word: 'Nos', en: 'Nose' }, { emoji: '👄', word: 'Ústa', en: 'Mouth' },
+                { emoji: '✋', word: 'Ruka', en: 'Hand' }, { emoji: '🦶', word: 'Noha', en: 'Foot' },
+                { emoji: '👂', word: 'Ucho', en: 'Ear' }, { emoji: '💪', word: 'Paže', en: 'Arm' },
+                { emoji: '🦷', word: 'Zub', en: 'Tooth' }, { emoji: '👅', word: 'Jazyk', en: 'Tongue' },
+                { emoji: '🧠', word: 'Mozek', en: 'Brain' }, { emoji: '🦴', word: 'Kost', en: 'Bone' }
+            ],
+            toys: [
+                { emoji: '🧸', word: 'Medvídek', en: 'Teddy bear' }, { emoji: '🎈', word: 'Balónek', en: 'Balloon' },
+                { emoji: '🧩', word: 'Puzzle', en: 'Puzzle' }, { emoji: '🎯', word: 'Terč', en: 'Target' },
+                { emoji: '🎲', word: 'Kostky', en: 'Dice' }, { emoji: '🪁', word: 'Drak', en: 'Kite' },
+                { emoji: '🤖', word: 'Robot', en: 'Robot' }, { emoji: '🎨', word: 'Barvy', en: 'Paints' },
+                { emoji: '🎮', word: 'Hra', en: 'Game' }, { emoji: '🏀', word: 'Míč', en: 'Ball' },
+                { emoji: '🪀', word: 'Jojo', en: 'Yo-yo' }, { emoji: '🛝', word: 'Skluzavka', en: 'Slide' },
+                { emoji: '🎠', word: 'Kolotoč', en: 'Carousel' }, { emoji: '🪅', word: 'Piňata', en: 'Piñata' },
+                { emoji: '🪆', word: 'Matrjoška', en: 'Russian doll' }
+            ],
+            vehicles: [
+                { emoji: '🚗', word: 'Auto', en: 'Car' }, { emoji: '🚲', word: 'Kolo', en: 'Bike' },
+                { emoji: '🛴', word: 'Koloběžka', en: 'Scooter' }, { emoji: '🏍️', word: 'Motorka', en: 'Motorcycle' },
+                { emoji: '🚌', word: 'Autobus', en: 'Bus' }, { emoji: '🚂', word: 'Vlak', en: 'Train' },
+                { emoji: '✈️', word: 'Letadlo', en: 'Airplane' }, { emoji: '🚁', word: 'Vrtulník', en: 'Helicopter' },
+                { emoji: '🚢', word: 'Loď', en: 'Ship' }, { emoji: '🚀', word: 'Raketa', en: 'Rocket' },
+                { emoji: '🚒', word: 'Hasičské auto', en: 'Fire truck' }, { emoji: '🚑', word: 'Sanitka', en: 'Ambulance' },
+                { emoji: '🚜', word: 'Traktor', en: 'Tractor' },
+                { emoji: '🚕', word: 'Taxík', en: 'Taxi' }, { emoji: '🚚', word: 'Náklaďák', en: 'Truck' },
+                { emoji: '🚓', word: 'Policejní auto', en: 'Police car' }, { emoji: '🚤', word: 'Motorový člun', en: 'Speedboat' },
+                { emoji: '🚊', word: 'Tramvaj', en: 'Tram' }, { emoji: '🛵', word: 'Skútr', en: 'Motor scooter' }
+            ],
+            food: [
+                { emoji: '🍕', word: 'Pizza', en: 'Pizza' }, { emoji: '🍔', word: 'Hamburger', en: 'Hamburger' },
+                { emoji: '🍟', word: 'Hranolky', en: 'Fries' }, { emoji: '🌭', word: 'Párek', en: 'Hot dog' },
+                { emoji: '🍝', word: 'Špagety', en: 'Spaghetti' }, { emoji: '🍦', word: 'Zmrzlina', en: 'Ice cream' },
+                { emoji: '🍩', word: 'Donut', en: 'Donut' }, { emoji: '🍪', word: 'Sušenka', en: 'Cookie' },
+                { emoji: '🎂', word: 'Dort', en: 'Cake' }, { emoji: '🧀', word: 'Sýr', en: 'Cheese' },
+                { emoji: '🥚', word: 'Vajíčko', en: 'Egg' }, { emoji: '🍞', word: 'Chleba', en: 'Bread' },
+                { emoji: '🥛', word: 'Mléko', en: 'Milk' },
+                { emoji: '🌮', word: 'Taco', en: 'Taco' }, { emoji: '🥪', word: 'Sendvič', en: 'Sandwich' },
+                { emoji: '🍿', word: 'Popcorn', en: 'Popcorn' }, { emoji: '🥐', word: 'Croissant', en: 'Croissant' },
+                { emoji: '🥨', word: 'Preclík', en: 'Pretzel' }, { emoji: '🍗', word: 'Stehno', en: 'Drumstick' },
+                { emoji: '🍫', word: 'Čokoláda', en: 'Chocolate' }, { emoji: '🍬', word: 'Bonbon', en: 'Candy' },
+                { emoji: '🍭', word: 'Lízátko', en: 'Lollipop' }, { emoji: '🥞', word: 'Palačinky', en: 'Pancakes' },
+                { emoji: '🧇', word: 'Vafle', en: 'Waffle' }, { emoji: '🍣', word: 'Sushi', en: 'Sushi' },
+                { emoji: '🍚', word: 'Rýže', en: 'Rice' }
+            ],
+            nature: [
+                { emoji: '🌸', word: 'Květ', en: 'Flower' }, { emoji: '🌹', word: 'Růže', en: 'Rose' },
+                { emoji: '🌻', word: 'Slunečnice', en: 'Sunflower' }, { emoji: '🌲', word: 'Strom', en: 'Tree' },
+                { emoji: '🌴', word: 'Palma', en: 'Palm tree' }, { emoji: '☀️', word: 'Sluníčko', en: 'Sun' },
+                { emoji: '🌙', word: 'Měsíc', en: 'Moon' }, { emoji: '⭐', word: 'Hvězda', en: 'Star' },
+                { emoji: '☁️', word: 'Mrak', en: 'Cloud' }, { emoji: '🌈', word: 'Duha', en: 'Rainbow' },
+                { emoji: '❄️', word: 'Sníh', en: 'Snow' }, { emoji: '🔥', word: 'Oheň', en: 'Fire' },
+                { emoji: '🌷', word: 'Tulipán', en: 'Tulip' }, { emoji: '🌵', word: 'Kaktus', en: 'Cactus' },
+                { emoji: '⚡', word: 'Blesk', en: 'Lightning' }, { emoji: '🌧️', word: 'Déšť', en: 'Rain' },
+                { emoji: '⛄', word: 'Sněhulák', en: 'Snowman' }, { emoji: '🍁', word: 'List', en: 'Leaf' },
+                { emoji: '🪨', word: 'Kámen', en: 'Rock' }, { emoji: '💧', word: 'Kapka', en: 'Drop' }
+            ]
+        };
+
+        let vocabCategory = null;
+        let vocabIndex = 0;
+        let vocabItems = [];
+        let exploreItems = [];
+
+        function vocabWord(item) { return currentLang === 'en' ? item.en : item.word; }
+
+        function getAllVocabItems() {
+            const all = [];
+            for (const cat in vocabData) all.push(...vocabData[cat]);
+            return all;
+        }
+
+        function openVocabCategories() {
+            document.getElementById('home-screen').classList.remove('active');
+            document.getElementById('vocab-category-screen').classList.add('active');
+        }
+
+        function backToVocabCategories() {
+            ['vocab-browse-screen', 'surprise-screen', 'explore-screen', 'explore-zoomed']
+                .forEach(id => document.getElementById(id).classList.remove('active'));
+            document.getElementById('vocab-category-screen').classList.add('active');
+            resetSurpriseBox();
+            if (synth) synth.cancel();
+        }
+
+        function openVocabBrowse(category) {
+            vocabCategory = category;
+            vocabItems = shuffle(vocabData[category]); // random order each time
+            vocabIndex = 0;
+            document.getElementById('vocab-category-screen').classList.remove('active');
+            document.getElementById('vocab-browse-screen').classList.add('active');
+            updateVocabDisplay();
+        }
+
+        function updateVocabDisplay() {
+            const item = vocabItems[vocabIndex];
+            document.getElementById('vocab-emoji').textContent = item.emoji;
+            document.getElementById('vocab-word').textContent = vocabWord(item);
+            document.getElementById('vocab-progress').textContent = `${vocabIndex + 1} / ${vocabItems.length}`;
+            const emojiEl = document.getElementById('vocab-emoji');
+            emojiEl.style.animation = 'none';
+            setTimeout(() => { emojiEl.style.animation = 'bob 2.4s ease-in-out infinite'; }, 10);
+            speak(vocabWord(item));
+        }
+
+        function vocabPrev() { vocabIndex = (vocabIndex - 1 + vocabItems.length) % vocabItems.length; updateVocabDisplay(); }
+        function vocabNext() { vocabIndex = (vocabIndex + 1) % vocabItems.length; updateVocabDisplay(); }
+        function vocabSpeak() { speak(vocabWord(vocabItems[vocabIndex])); }
+
+        /* ==================== SURPRISE BOX ==================== */
+        function openSurpriseBox() {
+            document.getElementById('vocab-category-screen').classList.remove('active');
+            document.getElementById('surprise-screen').classList.add('active');
+            resetSurpriseBox();
+        }
+        function resetSurpriseBox() {
+            const w = document.getElementById('surprise-box-wrapper');
+            w.style.display = 'flex';
+            w.style.opacity = '1';
+            document.getElementById('surprise-reveal').classList.remove('active');
+            document.getElementById('surprise-confetti').innerHTML = '';
+        }
+        function unwrapSurpriseBox() {
+            const wrapper = document.getElementById('surprise-box-wrapper');
+            wrapper.style.transition = 'opacity 0.8s ease-out';
+            wrapper.style.opacity = '0';
+            const allItems = getAllVocabItems();
+            const randomItem = allItems[Math.floor(Math.random() * allItems.length)];
+            createSurpriseConfetti();
+            setTimeout(() => {
+                wrapper.style.display = 'none';
+                document.getElementById('revealed-emoji').textContent = randomItem.emoji;
+                document.getElementById('revealed-word').textContent = vocabWord(randomItem);
+                document.getElementById('surprise-reveal').classList.add('active');
+                const re = document.getElementById('revealed-emoji');
+                re.style.animation = 'none';
+                setTimeout(() => { re.style.animation = 'revealPop 0.6s ease-out, bob 2.4s ease-in-out infinite'; }, 10);
+                setTimeout(() => speak(vocabWord(randomItem)), 600);
+            }, 800);
+        }
+        function nextSurprise() {
+            const reveal = document.getElementById('surprise-reveal');
+            reveal.style.transition = 'opacity 0.5s ease-out';
+            reveal.style.opacity = '0';
+            setTimeout(() => {
+                const allItems = getAllVocabItems();
+                const randomItem = allItems[Math.floor(Math.random() * allItems.length)];
+                document.getElementById('surprise-confetti').innerHTML = '';
+                createSurpriseConfetti();
+                document.getElementById('revealed-emoji').textContent = randomItem.emoji;
+                document.getElementById('revealed-word').textContent = vocabWord(randomItem);
+                const re = document.getElementById('revealed-emoji');
+                re.style.animation = 'none';
+                reveal.style.transition = 'opacity 0.5s ease-in';
+                reveal.style.opacity = '1';
+                setTimeout(() => { re.style.animation = 'revealPop 0.6s ease-out, bob 2.4s ease-in-out infinite'; }, 10);
+                setTimeout(() => speak(vocabWord(randomItem)), 400);
+            }, 500);
+        }
+        function createSurpriseConfetti() {
+            const container = document.getElementById('surprise-confetti');
+            const emojis = ['🎉', '🎊', '✨', '⭐', '💫', '🌟', '🎈', '🎁', '💝', '🎀'];
+            for (let i = 0; i < 25; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                c.style.left = Math.random() * 100 + '%';
+                c.style.animationDelay = Math.random() * 0.5 + 's';
+                c.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                container.appendChild(c);
+            }
+        }
+
+        /* ==================== EXPLORE ==================== */
+        function openExploreMode() {
+            document.getElementById('vocab-category-screen').classList.remove('active');
+            document.getElementById('explore-screen').classList.add('active');
+            exploreItems = shuffle(getAllVocabItems()); // random order each time
+            populateExploreGrid();
+        }
+        function populateExploreGrid() {
+            const grid = document.getElementById('explore-grid');
+            grid.innerHTML = '';
+            if (!exploreItems.length) exploreItems = shuffle(getAllVocabItems());
+            exploreItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'explore-emoji-btn';
+                btn.textContent = item.emoji;
+                btn.onclick = () => showZoomedItem(item.emoji, vocabWord(item));
+                grid.appendChild(btn);
+            });
+        }
+        function showZoomedItem(emoji, word) {
+            document.getElementById('zoomed-emoji').textContent = emoji;
+            document.getElementById('zoomed-word').textContent = word;
+            document.getElementById('explore-zoomed').classList.add('active');
+            const ze = document.getElementById('zoomed-emoji');
+            ze.style.animation = 'none';
+            setTimeout(() => { ze.style.animation = 'popIn 0.3s ease-out'; }, 10);
+            setTimeout(() => speak(word), 300);
+        }
+        function closeZoomedView() {
+            document.getElementById('explore-zoomed').classList.remove('active');
+            if (synth) synth.cancel();
+        }
+        function speakZoomedWord() { speak(document.getElementById('zoomed-word').textContent); }
+
+        document.getElementById('explore-zoomed').addEventListener('click', function (e) {
+            if (e.target === this) closeZoomedView();
+        });
+    </script>
+</body>
+</html>
